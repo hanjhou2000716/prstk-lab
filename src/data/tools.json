@@ -2075,5 +2075,78 @@
     "relatedResearch": [],
     "riskNotice": "外部服務內容可能延遲或變更，不構成投資建議。",
     "featured": false
+  },
+  {
+    "id": "quantdesk",
+    "slug": "quantdesk",
+    "name": "📈 台美股量化研究",
+    "brandName": "QuantDesk inside",
+    "summary": "比較台美股走勢與台幣報酬，檢視 ETF 策略的報酬與回撤。",
+    "description": "追蹤台美市場指數與八檔標的，透過滾動回測及模擬帳戶研究 ETF 配置。",
+    "categories": [
+      "strategy"
+    ],
+    "useCases": [
+      "比較台積電與 ADR",
+      "研究 ETF 再平衡"
+    ],
+    "markets": [
+      "台股",
+      "美股"
+    ],
+    "assetClasses": [
+      "股票",
+      "ETF"
+    ],
+    "analysisTypes": [
+      "量化",
+      "回測"
+    ],
+    "pricing": "free",
+    "requiresLogin": "no",
+    "language": [
+      "繁體中文"
+    ],
+    "mobileSupport": "yes",
+    "dataSources": [
+      "Yahoo Finance"
+    ],
+    "updateFrequency": "daily",
+    "status": "verified",
+    "lastVerifiedAt": "2026-12-21",
+    "verifiedBy": "PRStK Lab",
+    "features": [
+      "比較八檔台美股與 ETF 的原幣及台幣報酬。",
+      "透過 14 組策略、滾動回測與模擬帳戶觀察風險。"
+    ],
+    "limitations": [
+      "使用收盤資料，策略回測與模擬配置限三檔台股 ETF。"
+    ],
+    "targetUsers": [
+      "希望比較台美股報酬與匯率影響的投資人。",
+      "研究槓桿 ETF 與再平衡策略的使用者。"
+    ],
+    "tags": [
+      "台股",
+      "美股",
+      "ETF",
+      "回測",
+      "量化",
+      "回撤"
+    ],
+    "aliases": [
+      "QuantDesk inside",
+      "量化研究",
+      "量化交易",
+      "再平衡",
+      "台美股",
+      "Quant Desk"
+    ],
+    "url": "https://hanjhou2000716.github.io/prstk-lab/quantdesk/",
+    "screenshots": [],
+    "relatedTools": [],
+    "relatedResearch": [],
+    "riskNotice": "歷史模擬僅供研究，未連接券商下單。",
+    "featured": false
   }
 ]
