@@ -65,12 +65,6 @@ function clock(){
  })
 }
 clock();setInterval(clock,15000);document.addEventListener('visibilitychange',clock);
-const nav=[['market15','行情','M3 19V5M3 19H21M6 14L11 9L14 12L21 5'],['compare15','圖表','M5 4V20M12 2V21M19 6V19M3 8H7V15H3ZM10 6H14V11H10ZM17 10H21V16H17Z'],['agents','模型','M3 4H21V17H12L6 21V17H3ZM7 9H17M7 13H13'],['library14','策略','M3 4H10V11H3ZM14 4H21V11H14ZM3 15H10V21H3ZM14 15H21V21H14Z'],['paper14','帳戶','M3 6H21V20H3ZM3 6L16 2V6M21 11H14V15H21'],['review14','風控','M12 2L21 6V11Q20 18 12 22Q4 18 3 11V6ZM8 12L11 15L16 9']];
-const dock=find('dock16');
-dock.innerHTML=nav.map(([id,n,d],i)=>'<a href="#'+(i?id:'top')+'"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+d+'"/></svg>'+n+'</a>').join('');
-document.body.id='top';
-function highlight(){let ix=0;nav.forEach(([id],i)=>{if(find(id).getBoundingClientRect().top<innerHeight*.28)ix=i});[...dock.children].forEach((a,i)=>i===ix?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))}
-highlight();addEventListener('scroll',highlight,{passive:true});addEventListener('resize',highlight);
 const change=[...document.querySelectorAll('.stock15')].map(b=>[b.querySelector('b').textContent,parseFloat(b.lastElementChild.firstChild.textContent)]).sort((a,b)=>b[1]-a[1]);
 const pos=change.filter(a=>a[1]>0).length,neg=change.filter(a=>a[1]<0).length,flat=change.length-pos-neg;
 find('intro15').insertAdjacentHTML('afterend','<div id="breadth16"><b class="up15">'+pos+' 漲</b><div>'+[pos,flat,neg].map((v,i)=>v?'<span class="piece16" style="flex:'+v+';background:'+['var(--pos)','#ccc','var(--neg)'][i]+'"></span>':'').join('')+'</div><b class="dn15">'+neg+' 跌</b><span>'+flat+' 平</span></div>');

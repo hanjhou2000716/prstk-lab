@@ -1,0 +1,209 @@
+<style>
+:root{--paper:#f5f5f2;--ink:#1c3443;--line:#e3e6e4;--accent:#b35b26}
+body{max-width:1200px;padding:0 4% 90px;background:var(--paper);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+header{padding:18px 0;border:0}header small{color:#716f69}
+.jump15,#intro15,#breadth16,#bars16,.grid15,.grid15+p,.note15,#review14,footer{display:none!important}
+[hidden]{display:none!important}article{border-radius:17px;box-shadow:0 3px 14px #172f3b04;margin:14px 0}
+#dock16{display:flex;position:sticky;top:0;z-index:20;background:#f5f5f2fa;border-bottom:1px solid #dce0de;justify-content:start;gap:32px;margin:0 0 20px}
+#dock16 a{display:flex;align-items:center;gap:6px;padding:12px 2px;color:#66757e;letter-spacing:0;border-bottom:3px solid transparent;font-size:14px}
+#dock16 a[aria-current]{color:#214d5c;border-color:#255968}
+#dock16 svg{width:19px;height:19px;background:none;margin:0}
+#status17{display:flex;align-items:center;gap:15px;font-size:13px;flex-wrap:wrap;margin:10px 0 16px}
+#status17 .live16{margin-left:6px}#status17>span:last-child{margin-left:auto;color:#62727b;font-size:12px}
+#grid17{display:grid;grid-template-columns:1.55fr 1fr;gap:16px}
+#grid17 article{margin:0;min-width:0}
+#hero17{background:linear-gradient(120deg,#183646,#244b59);color:white;border:none;position:relative;overflow:hidden}
+#hero17 button{color:#cadade;background:none;border:none;padding:6px 10px;font-size:13px;min-height:35px}
+#hero17 button[aria-pressed=true]{background:#ffffff24;color:#fff}
+#hero17 .price17{font-size:clamp(26px,3.3vw,37px);line-height:1.2;letter-spacing:-.04em}
+#hero17 .up15{color:#ffad9c}#hero17 .dn15{color:#73dfc3}
+#hero17 .sub17{color:#c2d4d9}#hero17 #trend17{height:180px}
+#hero17 svg,#detail17 svg,.line17{background:transparent;display:block;width:100%;margin:0;touch-action:pan-y;overflow:visible}
+#switch17,#span17,#filters17,#sub17{display:flex;gap:4px;align-items:center}
+#switch17{justify-content:space-between;margin-bottom:16px}
+#hero17 #switch17 button{flex:1;white-space:nowrap;padding:4px}
+#span17{justify-content:space-evenly}
+#span17 button{flex:1}
+.sub17{font-size:12px;color:#697983;font-weight:400}
+.priceLine17{display:flex;align-items:baseline;gap:12px}
+#tiles17{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin-top:14px}
+#tiles17 button{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;min-height:56px;border:0;border-radius:9px;font-size:14px;transition:transform .15s}
+#tiles17 button:hover{transform:translateY(-2px)}#tiles17 button:active{transform:scale(.97)}
+#dist17{display:flex;gap:4px;margin:14px 0 5px}#dist17 span{height:6px;border-radius:4px}
+#list17{padding-bottom:10px}
+#list17>section{margin-bottom:12px}
+#filters17 button,#sub17 a,.chip17{background:#f0f2f1;color:#54636d;border:0;border-radius:10px;padding:7px 13px;font-size:14px}
+#filters17 button[aria-pressed=true],#sub17 a[aria-current],.chip17[aria-pressed=true]{background:#234754;color:#fff}
+#search17{border-radius:12px;width:100%;padding:12px 14px;background:#fff;border:1px solid var(--line);font-size:16px;margin:0 0 12px}
+.lineRow17{display:flex;align-items:center;border-top:1px solid #ecedeb}
+.lineRow17 button{border:0;background:none;color:inherit}
+.lineRow17 .star17{font-size:23px;color:#929c9e;padding:4px 12px 4px 0}
+.lineRow17 .star17[aria-pressed=true]{color:#bb6a27}
+button.quote17{display:grid;grid-template-columns:1.1fr 1fr 1fr .7fr;align-items:center;gap:10px;flex:1;min-width:0;text-align:right;padding:11px 0;font-size:16px;font-variant-numeric:tabular-nums}
+button.quote17:hover{background:#fafbf9}
+.quote17>span:first-child{text-align:left}.quote17 .sub17{display:block}
+.quote17 svg{height:42px;max-width:170px;justify-self:center}
+.quote17 strong{border-radius:8px;text-align:center;padding:5px 0;font-size:14px;justify-self:end;width:90px}
+.quote17 strong.up15{background:#fff0ed}.quote17 strong.dn15{background:#e9f6f0}
+#more17{display:block;text-align:center;padding:12px;color:#326271;font-size:14px}
+#sub17{margin:10px 0;gap:8px}#sub17 a{letter-spacing:0;text-align:center}
+#stamp17{margin:8px 0;color:#62727b;font-size:12px}
+#detail17{border:0;border-radius:22px;padding:24px;color:var(--ink);max-width:600px;width:94%;max-height:90dvh;overflow:auto}
+#detail17::backdrop{background:#0f263868;backdrop-filter:blur(4px)}
+#detail17 svg{height:205px}
+#detail17 .facts17{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:14px 0}
+.facts17 div{padding:9px;background:#f6f6f3;border-radius:10px}.facts17 b{display:block}
+#detail17 .cta17{background:#234754;color:#fff;width:100%;padding:12px}
+#detail17 #close17{border-radius:50%;width:42px;height:42px;padding:0;font-size:20px}
+#detail17 h2{font-size:22px}
+#pick17{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0}
+#market15 #pick17 button{font-size:13px;padding:6px 10px;min-height:36px}
+#qd14 #paper14>p{font-size:13px}
+#qd14 #account14{margin:10px 0}
+#qd14 #account14 .grid{margin-top:10px}
+#qd14 #paper14 form{border-top:1px solid var(--line);padding-top:10px}
+@media(prefers-reduced-motion:no-preference){#detail17[open],#grid17{animation:arrive17 .25s ease-out}@keyframes arrive17{from{transform:translateY(8px);opacity:.35}}}
+@media(max-width:900px){#grid17{grid-template-columns:1fr}#tiles17{grid-template-columns:repeat(4,1fr)}#tiles17 button{flex-direction:column;gap:2px;padding:7px 0}}
+@media(max-width:760px){
+body{padding:0 3.5% calc(88px + env(safe-area-inset-bottom))}header{padding:16px 0 6px}
+#dock16{position:fixed;top:auto;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,1fr);margin:0;gap:0;padding:5px 6px calc(6px + env(safe-area-inset-bottom));background:#fffffffa}
+#dock16 a{font-size:12px;display:grid;justify-items:center;padding:6px 0;border:0;gap:2px;border-radius:12px}
+#dock16 a[aria-current]{background:#e7f0ef;color:#205361}
+#dock16 svg{width:22px;height:22px}
+#status17{margin:9px 0 12px;gap:8px;font-size:12px}#status17 .live16{font-size:11px;margin-left:4px}
+#status17>span:last-child{font-size:11px}#grid17{gap:11px}
+#grid17 article,#list17{padding:14px}
+#hero17 #trend17{height:134px}#hero17 #switch17 button{font-size:13px;min-height:38px}
+#switch17{margin-bottom:10px}#span17 button{min-height:38px}
+#tiles17 button{font-size:13px}#list17{margin-top:11px}
+button.quote17{font-size:14px;grid-template-columns:1.12fr .72fr .9fr .87fr;gap:4px}
+.quote17 strong{font-size:12px;width:63px}.quote17 .sub17{font-size:11px}
+.lineRow17 .star17{font-size:20px;padding:4px 7px 4px 0}
+#filters17 button,#sub17 a{font-size:13px;padding:8px 12px;flex:1;white-space:nowrap}#filters17{width:100%}
+#detail17{margin:auto 0 0;width:100%;max-width:none;border-radius:23px 23px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom))}
+#detail17 .facts17{font-size:14px}#detail17 .chip17{padding:7px 9px}
+#sub17{gap:4px}#sub17 a{padding:10px 6px}
+}
+@media(max-width:365px){#status17>span:last-child{display:none}#tiles17 button,#hero17 #switch17 button{font-size:12px}.quote17 .sub17{font-size:10px}button.quote17{font-size:13px}#grid17 article,#list17{padding:10px}}
+</style>
+<div id="home17">
+<div id="status17"></div>
+<div id="grid17">
+<article id="hero17"><div id="switch17"></div><div id="index17"></div><svg id="trend17" role="img" tabindex="0" aria-label="指數走勢，左右鍵查看歷史收盤"></svg><div id="span17"></div></article>
+<article><section><h2>觀察清單強弱</h2><select id="period17" aria-label="觀察清單報酬期間"><option value="1">當日漲跌</option><option value="5">近 5 日</option><option value="21">近 21 日</option></select></section><div id="dist17"></div><section id="count17" class="sub17"></section><div id="tiles17"></div></article>
+</div>
+<article id="list17"><section><h2 id="heading17">自選摘要</h2><a href="#watch" id="edit17">管理自選 ›</a></section>
+<div id="tools17"><input id="search17" type="search" placeholder="搜尋代號或名稱" aria-label="搜尋代號或名稱"><div id="filters17"></div></div>
+<section class="sub17"><span id="dates17"></span><select id="rank17" aria-label="清單排序"><option value="0">預設排序</option><option value="1">漲幅優先</option><option value="-1">跌幅優先</option></select></section>
+<div id="quotes17"></div><a id="more17" href="#watch">查看全部標的 ›</a></article>
+<details><summary>報價時間與資料說明</summary><div id="hours17"></div><p>首頁預設收藏 2330、006208、TSM、NVDA，摘要最多顯示四檔。指數以約 21 個交易日為一個月。使用最近收盤資料，盤中不更新。交易燈號依交易所例行時段，未含臨時停市。清單小圖顯示近 30 個交易日，區間報酬按原幣還原價估算。自選只保存在此瀏覽器。</p></details>
+</div>
+<dialog id="detail17" aria-labelledby="name17"><section><h2 id="name17"></h2><button id="close17" aria-label="關閉">×</button></section>
+<div id="price17"></div><svg id="stock17" tabindex="0" role="img" aria-label="個股還原走勢"></svg><section id="ranges17"></section><div id="facts17" class="facts17"></div><p class="sub17">走勢與區間統計採原幣還原收盤價。</p><section><button id="save17"></button><button id="next17">下一檔 →</button></section><p><button class="cta17" id="go17">加入走勢比較</button></p></dialog>
+<div id="sub17"><a href="#library14">策略</a><a href="#backtest">回測</a><a href="#agents">模型</a><a href="#review14">風控</a></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),one=s=>document.querySelector(s),m=window.market17,{prices15:p,names,labels}=m,indices=INDEX17;
+const pc=n=>(n>0?'+':'')+(100*n).toFixed(2)+'%',tone=n=>n>0?'up15':n<0?'dn15':'',num=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const market=$('market15'),hero=$('home17'),sub=$('sub17'),dlg=$('detail17'),dock=$('dock16'),chart=$('range').closest('article'),perf=$('performanceRows').closest('article'),notes=perf.nextElementSibling,stamp=market.nextElementSibling.nextElementSibling;
+stamp.id='stamp17';market.before(dock,hero,sub);
+const warnings=market.querySelector('aside');if(warnings)hero.prepend(warnings);
+const sectionNames=['top','watch','compare15','library14','paper14'],nav=['總覽','自選','比較','研究','帳戶'];
+const icons=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 3L15 9L22 10L17 15L18 22L12 19L6 22L7 15L2 10L9 9Z','M3 3V21H21M6 15L10 10L14 13L21 5','M4 4H20V20H4ZM8 15V11M12 15V7M16 15V9','M3 6H21V20H3ZM3 6L16 2V6M21 11H14V15H21'];
+dock.innerHTML=nav.map((n,i)=>'<a href="#'+sectionNames[i]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[i]+'"/></svg>'+n+'</a>').join('');
+for(const [i,title] of ['台股','美股'].entries()){
+ const el=document.createElement('span');el.textContent=title;el.append(document.querySelectorAll('.grid15 h2')[i].querySelector('.live16'));$('status17').append(el);
+ const hint=document.createElement('div');hint.textContent=title+' · ';hint.append(document.querySelectorAll('.grid15 article')[i].querySelector('.time16'));$('hours17').append(hint)
+}
+$('status17').insertAdjacentHTML('beforeend','<span>美元兌台幣 '+p[8][1].toFixed(2)+'</span>');
+$('hours17').append($('fx15'));
+$('dates17').textContent='收盤　台 '+p[0][0].slice(5).replace('-','/')+' · 美 '+p[4][0].slice(5).replace('-','/');
+const opts=[['1個月',21],['3個月',63],['半年',126],['1年',252]];
+let current=0,span=63,stock=0,days=63,view='top',filter=0,selected=[0,4],fav=[0,1,4,5];
+try{let a=JSON.parse(localStorage.getItem('qd-watch'));if(Array.isArray(a))fav=[...new Set(a.filter(i=>Number.isInteger(i)&&i>=0&&i<8))]}catch{}
+function flip(i){fav=fav.includes(i)?fav.filter(x=>x!==i):[...fav,i];try{localStorage.setItem('qd-watch',JSON.stringify(fav))}catch{}list()}
+function tabs(el,values,index,fn){
+ el.innerHTML=values.map((name,j)=>'<button class="chip17" aria-pressed="'+(j===index)+'">'+name+'</button>').join('');
+ [...el.children].forEach((b,j)=>b.onclick=()=>fn(j))
+}
+function graph(el,data,n,dark,caption){
+ const a=Object.entries(data).slice(-n-1),v=a.map(x=>x[1]),w=Math.max(el.clientWidth,220),h=el.clientHeight,hi=Math.max(...v),lo=Math.min(...v),X=j=>6+(w-12)*j/(v.length-1),Y=x=>12+(hi-x)/(hi-lo||1)*(h-42),path=v.map((x,j)=>(j?'L':'M')+X(j).toFixed(2)+' '+Y(x).toFixed(2)).join(''),color=dark?(v.at(-1)>=v[0]?'#ffb49c':'#72dfbd'):(v.at(-1)>=v[0]?'#c34637':'#00816b'),gid=el.id+'g';
+ el.setAttribute('viewBox','0 0 '+w+' '+h);
+ el.innerHTML='<defs><linearGradient id="'+gid+'" x2="0" y2="1"><stop stop-color="'+color+'" stop-opacity=".31"/><stop offset="1" stop-color="'+color+'" stop-opacity="0"/></linearGradient></defs>'+[.1,.5,.9].map(y=>'<path d="M6 '+(12+y*(h-42))+'h'+(w-12)+'" stroke="currentColor" opacity=".11" stroke-dasharray="3 4"/>').join('')+'<path d="'+path+'L'+(w-6)+' '+(h-24)+'H6Z" fill="url(#'+gid+')"/><path d="'+path+'" stroke="'+color+'" fill="none" stroke-width="2" class="trace15" pathLength="1"/>'+[0,1].map(j=>'<text font-size="11" opacity=".8" fill="currentColor" x="'+(j?w-6:6)+'" text-anchor="'+(j?'end':'start')+'" y="'+(h-6)+'">'+a.at(-j)[0]+'</text>').join('')+'<g><path stroke="'+color+'" opacity=".6" stroke-dasharray="3 4" d="M0 4V'+(h-24)+'"/><circle r="4" fill="'+color+'"/></g>';
+ let idx=v.length-1;
+ function mark(j){idx=Math.max(0,Math.min(v.length-1,j));el.lastElementChild.setAttribute('transform','translate('+X(idx)+' 0)');el.lastElementChild.lastElementChild.setAttribute('cy',Y(v[idx]));caption(a[idx][0],v[idx],v[idx]/v[0]-1,idx===v.length-1)}
+ mark(idx);el.onpointermove=el.onpointerdown=e=>mark(Math.round((e.clientX-el.getBoundingClientRect().left-6)/(w-12)*(v.length-1)));el.onpointerleave=()=>mark(v.length-1);el.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();mark(idx+(e.key==='ArrowLeft'?-1:1))}}
+}
+function showIndex(){
+ if(!indices.length){$('hero17').innerHTML='<h2>指數暫無資料</h2>請先查看觀察清單。';return}
+ tabs($('switch17'),indices.map(i=>i[0]),current,j=>{current=j;showIndex()});
+ tabs($('span17'),opts.map(o=>o[0]),opts.findIndex(o=>o[1]===span),j=>{span=opts[j][1];showIndex()});
+ const closes=Object.values(indices[current][2]),daily=closes.at(-1)/closes.at(-2)-1;
+ graph($('trend17'),indices[current][2],span,true,(date,value,r,end)=>$('index17').innerHTML='<div class="priceLine17"><b class="price17">'+num(value)+'</b><b class="'+tone(end?daily:r)+'">'+(end?'當日 ':'區間 ')+pc(end?daily:r)+'</b></div><div class="sub17">'+date+' 收盤 · 近 '+span+' 日'+(end?' ':'內至此日 ')+pc(r)+'</div>')
+}
+function tiles(){
+ const n=+$('period17').value;
+ const rets=p.slice(0,8).map(a=>{let v=Object.values(a[4]);return n===1?a[3]:v.at(-1)/v.at(-1-n)-1});
+ const count=[rets.filter(x=>x>0).length,rets.filter(x=>x===0).length,rets.filter(x=>x<0).length];
+ $('dist17').innerHTML=count.map((x,i)=>x?'<span style="flex:'+x+';background:'+['#c85547','#bbb','#20816f'][i]+'"></span>':'').join('');
+ $('count17').innerHTML=['上漲','平盤','下跌'].map((s,i)=>'<span>'+s+' '+count[i]+'</span>').join('');
+ $('tiles17').innerHTML=rets.map((r,i)=>'<button style="background:rgba('+(r>0?'195,68,52':r<0?'0,130,103':'128,128,128')+','+(.065+.16*Math.min(1,Math.abs(r)/(.05*Math.sqrt(n))))+');color:'+(r>0?'#973426':r<0?'#00634f':'#555')+'"><b>'+names[i]+'</b>'+pc(r)+'</button>').join('');
+ [...$('tiles17').children].forEach((b,i)=>b.onclick=()=>openStock(i))
+}
+$('period17').onchange=tiles;tiles();
+function list(){
+ let watch=view==='watch',ids=names.map((_,i)=>i);
+ $('tools17').hidden=!watch;$('edit17').hidden=watch;$('more17').hidden=watch;
+ $('heading17').textContent=watch?'自選與搜尋':'自選摘要';
+ if(!watch)ids=fav.slice();
+ else {
+ tabs($('filters17'),['全部','已收藏','台股','美股'],filter,j=>{filter=j;list()});
+ const term=$('search17').value.trim().toUpperCase();ids=ids.filter(i=>(names[i]+labels[i]).toUpperCase().includes(term)&&[true,fav.includes(i),i<4,i>=4][filter])
+ }
+ if(+$('rank17').value)ids.sort((a,b)=>(p[b][3]-p[a][3])*+$('rank17').value);
+ if(!watch)ids=ids.slice(0,4);
+ $('quotes17').innerHTML=ids.map(i=>'<div class="lineRow17"><button class="star17" aria-label="收藏 '+names[i]+'" aria-pressed="'+fav.includes(i)+'">'+(fav.includes(i)?'★':'☆')+'</button><button class="quote17"><span><b>'+names[i]+'</b><span class="sub17">'+labels[i]+'</span></span>'+$('quote'+i).querySelector('svg').outerHTML.replace('<svg ','<svg class="line17" ')+'<b>'+num(p[i][1])+'</b><strong class="'+tone(p[i][3])+'">'+pc(p[i][3])+'</strong></button></div>').join('')||'<p>沒有符合的標的。可到自選頁點星號收藏。</p>';
+ [...$('quotes17').querySelectorAll('.lineRow17')].forEach((r,j)=>{r.firstChild.onclick=()=>flip(ids[j]);r.lastChild.onclick=()=>openStock(ids[j])})
+}
+$('rank17').onchange=list;$('search17').oninput=list;
+function openStock(i){
+ stock=i;if(!dlg.open)dlg.showModal();dlg.scrollTop=0;
+ $('name17').textContent=names[i]+'　'+labels[i];
+ $('save17').textContent=fav.includes(i)?'★ 已收藏':'☆ 加入自選';
+ const [date,price,change,r,map]=p[i],v=Object.values(map).slice(-days-1);let peak=v[0],dd=0;
+ v.forEach(x=>{peak=Math.max(peak,x);dd=Math.min(dd,x/peak-1)});
+ tabs($('ranges17'),opts.map(o=>o[0]),opts.findIndex(o=>o[1]===days),j=>{days=opts[j][1];openStock(i)});
+ graph($('stock17'),map,days,false,(d,x,ret,end)=>$('price17').innerHTML='<div class="priceLine17"><b class="price17">'+num(end?price:x)+'</b><b class="'+tone(end?r:ret)+'">'+pc(end?r:ret)+'</b></div><span class="sub17">'+(i<4?'TWD':'USD')+' · '+d+(end?' 收盤與當日漲跌':' 還原價及區間漲跌')+'</span>');
+ $('facts17').innerHTML=[['區間報酬',pc(v.at(-1)/v[0]-1)],['最大回撤',pc(dd)],['區間高點',num(peak)]].map(([n,x])=>'<div><span class="sub17">'+n+'</span><b>'+x+'</b></div>').join('');
+}
+$('close17').onclick=()=>dlg.close();$('save17').onclick=()=>{flip(stock);openStock(stock)};$('next17').onclick=()=>openStock((stock+1)%8);
+$('go17').onclick=()=>{dlg.close();if(!selected.includes(stock))selected.push(stock);location.hash='compare15'};
+const pick=document.createElement('div');pick.id='pick17';$('data15').before(pick);
+function choose(){
+ tabs(pick,names,-1,i=>{if(selected.includes(i)){if(selected.length===1)return;selected=selected.filter(k=>k!==i)}else selected.push(i);m.select(selected);choose()});
+ [...pick.children].forEach((el,i)=>el.setAttribute('aria-pressed',selected.includes(i)))
+}
+$('pair15').addEventListener('change',()=>{selected=$('pair15').value.split(',').map(Number);choose()});
+const research=['library14','backtest','agents','review14'],review=one('.review');
+$('paper14').querySelector('h2').after($('account14'));
+$('agents').querySelector('details').open=false;
+function route(){
+ let dest=location.hash.slice(1);view=[...sectionNames,...research].includes(dest)?dest:'top';
+ const tab=research.includes(view)?3:sectionNames.indexOf(view);
+ if(dlg.open)dlg.close();
+ [...dock.children].forEach((el,i)=>i===tab?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
+ [...sub.children].forEach((el,i)=>research[i]===view?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
+ hero.hidden=tab>1;$('grid17').hidden=tab!==0;market.hidden=tab!==2;sub.hidden=tab!==3;stamp.hidden=tab<3;
+ for(const id of ['agents','library14','paper14'])$(id).hidden=view!==id;
+ review.hidden=view!=='review14';for(const el of [chart,perf,notes])el.hidden=view!=='backtest';
+ if(tab<=1){list();if(tab===0)showIndex()}
+ if(tab===2){choose();const match=[...$('pair15').options].find(o=>o.value===selected.join(','));m.select(selected);if(match)$('pair15').value=match.value}
+ if(view==='backtest')window.dispatchEvent(new Event('resize'));
+ scrollTo({top:0,behavior:'instant'})
+}
+for(const el of [dock,sub])el.onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();history.pushState(null,'',a.hash);route()}};
+addEventListener('popstate',route);addEventListener('hashchange',route);
+addEventListener('resize',()=>{if(view==='top')showIndex();if(dlg.open)openStock(stock)});
+route();
+})();
+</script>

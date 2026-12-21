@@ -1,3 +1,4 @@
+from indices import indices
 from markets import overview,sessions
 """Rebuild both copies only after every strategy and market check succeeds."""
 import json
@@ -45,6 +46,8 @@ def refresh(p,now):
     block=(ROOT/'quantdesk/workbench.html').read_text().replace('MARKET_JSON',encode(market)).replace('BOOK_JSON',encode(book)).replace('MODEL_ROWS',models).replace('MODEL_CARDS',cards)
     html=html.replace('BENCH_BLOCK',block).replace('OVERVIEW_BLOCK',overview(ROOT,now))
     html=html.replace('MOBILE16',(ROOT/'quantdesk/mobile.html').read_text().replace('SESSIONS16',sessions(now)))
+    shell=(ROOT/'quantdesk/app.html').read_text().replace('INDEX17',indices(now))
+    html=html.rsplit('</html>',1)[0]+shell+'</html>'
     (ROOT/'report.txt').write_text(note)
     for dest in OUT:
         dest.parent.mkdir(exist_ok=True,parents=True)
