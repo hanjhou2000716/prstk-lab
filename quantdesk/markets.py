@@ -1,0 +1,37 @@
+import json
+from datetime import timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import numpy as np
+import yfinance as yf
+
+CODES=['2330.TW','006208.TW','00685L.TW','00679B.TWO','TSM','NVDA','QQQM','QLD','TWD=X']
+def pack(raw,now):
+    result=[]
+    for i,code in enumerate(CODES):
+        local=now if i<4 else now.astimezone(ZoneInfo('America/New_York'))
+        cutoff=local.date()-timedelta(days=int(local.hour<(15 if i<4 else 17)))
+        x=raw['Close'][code].dropna().loc[:str(cutoff)]
+        y=raw['Adj Close'][code].reindex(x.index)
+        if len(x)<260 or (cutoff-x.index[-1].date()).days>12 or not x.index.is_monotonic_increasing or x.index.has_duplicates or not all(np.isfinite(a).all() and a.min()>0 for a in (x,y)):
+            raise ValueError('invalid market series '+code)
+        result.append([str(x.index[-1].date()),float(x.iloc[-1]),float(x.iloc[-1]-x.iloc[-2]),float(x.iloc[-1]/x.iloc[-2]-1),dict(zip(y.index.strftime('%Y-%m-%d'),y.round(6).tolist()))])
+    return json.dumps(result,separators=(',',':'),allow_nan=False)
+
+def overview(root,now):
+    page=(root/'quantdesk/overview.html').read_text()
+    dest=root/'public/quantdesk/index.html'
+    previous=dest.read_text() if dest.exists() else ''
+    old=previous.split('const prices15=',1)[1].split(';',1)[0] if 'const prices15=' in previous else ''
+    try:
+        raw=yf.download(CODES,start=str((now.date()-timedelta(days=1900))),auto_adjust=False,ignore_tz=True,threads=False,progress=False,timeout=25)
+        data=pack(raw,now)
+        if old and any(a[0]<b[0] for a,b in zip(json.loads(data),json.loads(old))):
+            raise ValueError('regression')
+        notice=''
+    except Exception:
+        if not old: raise
+        print('::warning::Using previous market snapshot')
+        data=old
+        notice='<aside>跨市場行情更新未完成，保留上次快照。請核對收盤日。</aside>'
+    return page.replace('PRICES15',data).replace('NOTICE15',notice)
