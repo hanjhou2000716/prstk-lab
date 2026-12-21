@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-Hant"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>QuantDesk · 台股 ETF 策略比較</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1030px;padding:22px 4%;background:#f2f6f6;color:#162d3b;font:15px/1.65 system-ui;font-variant-numeric:tabular-nums}header,nav,section{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{border-bottom:1px solid #ccdada;padding-bottom:14px}a,small{color:#00695f;font-weight:700;letter-spacing:1px;text-decoration:none}h1{margin:4px 0;font-size:clamp(24px,4vw,36px)}article,details{background:white;padding:20px;border:1px solid #dce6e5;border-radius:16px;margin:16px 0}button,select{font:inherit;font-size:14px;color:inherit;border:1px solid #cbdada;background:white;padding:6px 11px;border-radius:9px;cursor:pointer}button[aria-pressed=true],button:hover{background:#124941;color:white}canvas{width:100%;height:280px;touch-action:pan-y}table{width:100%;border-collapse:collapse;text-align:right}td,th{padding:11px 2px;border-bottom:1px solid #edf1f2}td:first-child,th:first-child{text-align:left}summary,label{cursor:pointer}aside{padding:10px 14px;background:#fff4de;border-radius:9px;color:#80531c;font-size:14px}#read{font-size:13px;display:flex;gap:5px 16px;flex-wrap:wrap}h2{font-size:18px;margin:0}#legend{display:flex;gap:6px 16px;flex-wrap:wrap;margin:14px 0;font-size:14px}input{vertical-align:middle;margin:0 5px 2px 0}footer{color:#526775;font-size:13px}@media(max-width:600px){body{padding:15px 3%}article,details{padding:12px}table{font-size:12px}#legend label,#read span{width:46%}canvas{height:230px}button,select{padding:5px 8px;font-size:13px}}
+</style>
+<header><a href="/prstk-lab/">← PRStK Lab</a><b>QuantDesk　<small>1.2</small></b></header>
+<br><small>ETF RESEARCH　/　歷史回測</small><h1>台股 ETF 策略比較</h1>006208　/　00685L　/　00679B
+<section style="margin-top:12px;font-size:13px;color:#40616b"><b>行情截至 LASTDATE</b><span>回測完成 BUILTAT（台灣時間）</span></section>
+<article><nav><h2 id="range"></h2><select id="period" aria-label="觀察區間"><option value="0">完整期間</option><option value="1">末 1 年</option><option value="3">末 3 年</option><option value="5">末 5 年</option></select></nav>
+<section style="margin-top:15px"><div><button id="nav">累積淨值</button> <button id="dd">區間回撤</button></div><button id="csv">下載 CSV ↓</button></section>
+<div id="legend"></div><canvas tabindex="0" aria-label="策略走勢，左右鍵逐日查看"></canvas><div id="read"></div></article>
+<article><small>PERFORMANCE</small><h2>區間績效</h2><table><thead><tr><th>策略</th><th>累積</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead><tbody></tbody></table><p id="note"></p><aside>STOPS</aside></article>
+<details><summary>回測假設與資料來源</summary><p>每日台灣時間 18:17 排程更新，休市沿用最近收盤。若行情未齊或重算失敗，保留上次成功結果。歷史還原價可能因配息、分割而修訂。</p><p>行情取自 Yahoo Finance 經 yfinance 調整後收盤價，2018 年起先累積 504 個交易日。每 21 日決策，次日收盤成交，每次買賣各估 0.10% 成本。現金收益及無風險利率設為零。未另計稅、整張限制與流動性。</p>
+<p>策略目標年化波動上限 12%，單檔目標上限 50%。等權基準只在起始買入，未套用風控，兩者曝險不同。00685L 帶槓桿，資金權重不能直接當成市場曝險。</p>
+<p>策略回撤達 20% 即觸發永久停機。永久停機使長期績效主要反映現金部位。單一期間不足以判斷模型優劣。歷史模擬僅供研究。</p><p>切換期間只將期初淨值重設為 1，沿用原持倉與停機狀態。回撤從區間內高點計算。年化報酬按實際天數及每年 365.25 天換算，夏普採日報酬樣本標準差與每年 252 個交易日。無波動時以 — 表示。勾選控制圖表與匯出，表格保留全部策略。</p></details>
+<footer>PRStK QuantDesk · 每日重算 · 收盤資料截至 LASTDATE，無即時行情或下單功能。</footer>
+<script>
+const data=DATASET;
+const $=s=>document.querySelector(s),names=['動能＋反波動率','動能＋最低變異','LightGBM','等權買進持有'],colors=['#00786e','#315fcb','#b54524','#69528c'],ids=[0,1,2,3],c=$('canvas'),g=c.getContext('2d'),pct=x=>(100*x).toFixed(2)+'%',active=()=>ids.filter(i=>$('#s'+i).checked);
+let rows,values,dips,drawdown=false,pos,N;
+$('#legend').innerHTML=ids.map(i=>'<label style="color:'+colors[i]+'"><input type=checkbox checked id=s'+i+' style="accent-color:'+colors[i]+'">'+names[i]+'</label>').join('');
+$('#legend').onchange=e=>{if(!active().length)e.target.checked=true;paint()};
+function update(){
+let y=+$('#period').value;rows=data.filter(r=>!y||r[0]>=(Number(data.at(-1)[0].slice(0,4))-y)+data.at(-1)[0].slice(4));N=pos=rows.length-1;
+$('#range').textContent=rows[0][0]+' — '+rows[N][0];
+values=ids.map(i=>rows.map(r=>r[i+1]/rows[0][i+1]));
+dips=values.map(v=>{let peak=1;return v.map(x=>x/(peak=Math.max(x,peak))-1)});
+let days=(Date.parse(rows[N][0])-Date.parse(rows[0][0]))/86400000;
+$('tbody').innerHTML=values.map((v,i)=>{
+let r=v.slice(1).map((x,j)=>x/v[j]-1),m=r.reduce((a,b)=>a+b)/N,s=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(N-1));
+return '<tr><td style="color:'+colors[i]+'">'+names[i]+'</td>'+[pct(v[N]-1),pct(v[N]**(365.25/days)-1),pct(Math.min(...dips[i])),s?(m/s*Math.sqrt(252)).toFixed(2):'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'}).join('');
+let best=ids.reduce((a,b)=>values[a][N]>=values[b][N]?a:b);
+$('#note').textContent=rows.length+' 個交易日中，'+names[best]+'累積報酬最高（'+pct(values[best][N]-1)+'），期間最大回撤為 '+pct(Math.min(...dips[best]))+'。';paint()}
+function paint(){
+let w=c.clientWidth,h=c.clientHeight,d=devicePixelRatio,L=52,W=w-L-12,H=h-40,A=active(),v=drawdown?dips:values,all=A.flatMap(i=>v[i]),lo=Math.min(...all),hi=Math.max(...all),X=j=>L+W*j/N;
+if(lo===hi){lo-=.01;if(!drawdown)hi+=.01}
+let Y=x=>14+H*(hi-x)/(hi-lo);
+c.width=w*d;c.height=h*d;g.scale(d,d);g.font='11px system-ui';g.fillStyle='#546676';
+for(let k=0;k<=4;k++){let x=hi-(hi-lo)*k/4;g.fillText(drawdown?(100*x).toFixed(1)+'%':x.toFixed(2),1,Y(x)+4);g.fillStyle='#e6eeee';g.fillRect(L,Y(x),W,1);g.fillStyle='#546676'}
+for(let k=0;k<=2;k++){let j=Math.round(N*k/2);g.textAlign=['left','center','right'][k];g.fillText(rows[j][0].slice(0,7),X(j),h-5)}
+g.fillStyle='#94a9ab';g.fillRect(X(pos),14,1,H);
+for(let i of A){g.strokeStyle=g.fillStyle=colors[i];g.lineWidth=1.8;g.beginPath();v[i].forEach((x,j)=>g.lineTo(X(j),Y(x)));g.stroke();g.beginPath();g.arc(X(pos),Y(v[i][pos]),3,0,7);g.fill()}
+$('#read').innerHTML='<b style="width:100%">'+rows[pos][0]+'</b>'+A.map(i=>'<span style="color:'+colors[i]+'">'+names[i]+' '+(drawdown?pct(v[i][pos]):v[i][pos].toFixed(3))+'</span>').join('');
+$('#nav').setAttribute('aria-pressed',!drawdown);$('#dd').setAttribute('aria-pressed',drawdown)}
+c.onpointermove=c.onpointerdown=e=>{pos=Math.min(N,Math.max(0,Math.round(N*(e.offsetX-52)/(c.clientWidth-64))));paint()};
+c.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();pos=Math.min(N,Math.max(0,pos+(e.key==='ArrowLeft'?-1:1)));paint()}};
+$('#period').onchange=update;$('#dd').onclick=()=>{drawdown=true;paint()};$('#nav').onclick=()=>{drawdown=false;paint()};
+$('#csv').onclick=()=>{let a=document.createElement('a'),A=active(),lines=[['日期',...A.flatMap(i=>[names[i]+'淨值',names[i]+'回撤(小數)'])],...rows.map((r,j)=>[r[0],...A.flatMap(i=>[values[i][j],dips[i][j]])])];a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='QuantDesk-'+rows[0][0]+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+update();window.onresize=paint;
+</script></html>

@@ -1,0 +1,44 @@
+"""Rebuild both copies only after every strategy and market check succeeds."""
+import json
+from datetime import datetime,timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import numpy as np
+import pandas as pd
+import yfinance as yf
+from desk import validate,run
+
+ROOT=Path(__file__).resolve().parents[1]
+NAMES=['006208.TW','00685L.TW','00679B.TWO']
+OUT=[ROOT/d/'quantdesk/index.html' for d in ['public','docs']]
+
+def refresh(p,now):
+    p=validate(p[NAMES].astype(float))
+    last=p.index[-1].date()
+    if last>now.date() or (now.date()-last).days>12 or str(p.index[504].date())!='2020-02-06':
+        raise ValueError('stale or shifted history')
+    if p.pct_change().abs().max().max()>.205:
+        raise ValueError('check corporate actions')
+    dates=p.index[504:].strftime('%Y-%m-%d').tolist()
+    if OUT[0].exists():
+        prior=json.loads(OUT[0].read_text().split('const data=',1)[1].split(';',1)[0])
+        if not set(r[0] for r in prior).issubset(dates):
+            raise ValueError('missing previously published date')
+    frames=[run(p,m)[0] for m in ('base','risk','ml')]
+    v=np.column_stack([f.nav for f in frames]+[frames[0].equal_hold])
+    if not np.isfinite(v).all() or v.min()<=0 or not np.allclose(v[0],1):
+        raise ValueError('invalid NAV')
+    rows=[[date,*row] for date,row in zip(dates,v.round(10).tolist())]
+    stops=[name+' 於 '+str(f.index[f.halt][0].date())+' 觸發停機' for name,f in zip(['動能＋反波動率','動能＋最低變異','LightGBM'],frames) if f.halt.any()]
+    status='、'.join(stops)+'。觸發後預定次一交易日收盤清倉，之後持有現金。' if stops else '本次回測未觸發停機。'
+    html=(ROOT/'quantdesk/template.html').read_text().replace('DATASET',json.dumps(rows,separators=(',',':'),allow_nan=False)).replace('LASTDATE',str(last)).replace('BUILTAT',now.strftime('%Y-%m-%d %H:%M')).replace('STOPS',status)
+    for dest in OUT:
+        dest.parent.mkdir(exist_ok=True,parents=True)
+        dest.write_text(html)
+    print(last,len(rows),rows[-1],status)
+
+if __name__=='__main__':
+    now=datetime.now(ZoneInfo('Asia/Taipei'))
+    end=now.date()+timedelta(days=int(now.hour>=15))
+    p=yf.download(NAMES,start='2018-01-01',end=str(end),auto_adjust=True,threads=False,progress=False,timeout=30)['Close']
+    refresh(p,now)
