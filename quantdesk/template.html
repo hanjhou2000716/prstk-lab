@@ -10,7 +10,7 @@ REVIEW_BLOCK
 <article><small>RESEARCH　/　研究回測</small><nav><h2 id="range"></h2><select id="period" aria-label="觀察區間"><option value="0">完整期間</option><option value="1">末 1 年</option><option value="3">末 3 年</option><option value="5">末 5 年</option></select></nav>
 <section style="margin-top:15px"><div><button id="nav">累積淨值</button> <button id="dd">區間回撤</button></div><button id="csv">下載 CSV ↓</button></section>
 <div id="legend"></div><canvas tabindex="0" aria-label="策略走勢，左右鍵逐日查看"></canvas><div id="read"></div></article>
-<article><small>PERFORMANCE</small><h2>區間績效</h2><table><thead><tr><th>策略</th><th>累積</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead><tbody></tbody></table><p id="note"></p><aside>STOPS</aside></article>
+<article><small>PERFORMANCE</small><h2>區間績效</h2><table><thead><tr><th>策略</th><th>累積</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead><tbody id="performanceRows"></tbody></table><p id="note"></p><aside>STOPS</aside></article>
 <details><summary>回測假設與資料來源</summary><p>每日台灣時間 06:17、18:17 排程更新，休市沿用最近收盤。若行情未齊或重算失敗，保留上次成功結果。歷史還原價可能因配息、分割而修訂。</p><p>行情取自 Yahoo Finance 經 yfinance 調整後收盤價，2018 年起先累積 504 個交易日。每 21 日決策，次日收盤成交，每次買賣各估 0.10% 成本。現金收益及無風險利率設為零。未另計稅、整張限制與流動性。</p>
 <p>策略目標年化波動上限 12%，單檔目標上限 50%。等權基準只在起始買入，未套用風控，兩者曝險不同。00685L 帶槓桿，資金權重不能直接當成市場曝險。</p>
 <p>多週期趨勢使用 21、63、252 日平均報酬與反波動配置。四種主動策略在決策時均套用多空審查，拒絕的標的目標為零。策略回撤達 15% 即觸發永久停機，次日收盤清倉，實際跌幅可能超過 15%。永久停機使長期績效主要反映現金部位。單一期間不足以判斷模型優劣。歷史模擬僅供研究。</p><p>切換期間只將期初淨值重設為 1，沿用原持倉與停機狀態。回撤從區間內高點計算。年化報酬按實際天數及每年 365.25 天換算，夏普採日報酬樣本標準差與每年 252 個交易日。無波動時以 — 表示。勾選控制圖表與匯出，表格保留全部策略。</p></details>
@@ -27,7 +27,7 @@ $('#range').textContent=rows[0][0]+' — '+rows[N][0];
 values=ids.map(i=>rows.map(r=>r[i+1]/rows[0][i+1]));
 dips=values.map(v=>{let peak=1;return v.map(x=>x/(peak=Math.max(x,peak))-1)});
 let days=(Date.parse(rows[N][0])-Date.parse(rows[0][0]))/86400000;
-$('tbody').innerHTML=values.map((v,i)=>{
+$('#performanceRows').innerHTML=values.map((v,i)=>{
 let r=v.slice(1).map((x,j)=>x/v[j]-1),m=r.reduce((a,b)=>a+b)/N,s=Math.sqrt(r.reduce((a,b)=>a+(b-m)**2,0)/(N-1));
 return '<tr><td style="color:'+colors[i]+'">'+names[i]+'</td>'+[pct(v[N]-1),pct(v[N]**(365.25/days)-1),pct(Math.min(...dips[i])),s?(m/s*Math.sqrt(252)).toFixed(2):'—'].map(x=>'<td>'+x+'</td>').join('')+'</tr>'}).join('');
 let best=ids.reduce((a,b)=>values[a][N]>=values[b][N]?a:b);
