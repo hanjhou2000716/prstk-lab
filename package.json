@@ -47,7 +47,8 @@
     "lucide": "^0.468.0"
   },
   "overrides": {
-    "fast-uri": "3.1.6",
-    "svgo": "4.1.0"
+    "fast-uri": "3.1.9",
+    "svgo": "4.1.0",
+    "css-what": "8.1.0"
   }
 }
