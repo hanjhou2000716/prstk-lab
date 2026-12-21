@@ -2,6 +2,7 @@ name: QuantDesk daily
 on:
   schedule:
     - cron: '17 10 * * *'
+    - cron: '17 22 * * *'
   workflow_dispatch:
   push:
     branches: [main]
@@ -31,6 +32,8 @@ jobs:
       - run: python -m unittest
         working-directory: quantdesk
       - name: Download adjusted prices and replay
+        env:
+          QUANTDESK_PAPER: ${{ vars.QUANTDESK_PAPER }}
         run: |
           for delay in 0 30 90; do
             sleep "$delay"

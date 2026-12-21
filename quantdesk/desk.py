@@ -3,6 +3,7 @@ import pandas as pd
 from pathlib import Path
 import argparse,json,hashlib
 import research
+from review import debate
 
 def demo():
     rng=np.random.default_rng(23)
@@ -23,11 +24,15 @@ def target(h,mode,macro=None):
     info={}
     if mode=='ml':
         score,info=research.predict(h,macro)
-    active=(score>0).astype(float)
+    evidence,votes,eligible=debate(h)
+    if mode=='trend':
+        score=evidence[:3].mean(axis=0)
+    info['eligible']=eligible.tolist()
+    active=((score>0)&eligible).astype(float)
     inv=active/vol
     w=np.minimum(.5,.95*inv/max(inv.sum(),1e-9))
     cov=r.tail(126).cov().values*252
-    if mode!='base' and active.any():
+    if mode not in ('base','trend') and active.any():
         import cvxpy as cp
         x=cp.Variable(len(w))
         problem=cp.Problem(cp.Minimize(cp.quad_form(x,cp.psd_wrap(cov))),
@@ -69,7 +74,7 @@ def run(p,mode='base',bps=10,macro=None):
             bench/=1+bps/10000
         peak=max(peak,nav)
         dd=nav/peak-1
-        if dd<=-.20 and not halt:
+        if dd<=-.15 and not halt:
             halt=True
             pending=np.zeros_like(w)
             decisions.append(dict(date=str(p.index[i].date()),reason='drawdown halt',target=pending.tolist()))

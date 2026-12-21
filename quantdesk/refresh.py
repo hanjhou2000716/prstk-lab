@@ -6,6 +6,7 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import pandas as pd
 import yfinance as yf
+from review import brief,MODES,LABELS
 from desk import validate,run
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -24,14 +25,16 @@ def refresh(p,now):
         prior=json.loads(OUT[0].read_text().split('const data=',1)[1].split(';',1)[0])
         if not set(r[0] for r in prior).issubset(dates):
             raise ValueError('missing previously published date')
-    frames=[run(p,m)[0] for m in ('base','risk','ml')]
+    frames,decisions=zip(*(run(p,m) for m in MODES))
+    stress=[run(p,m,bps=20)[0] for m in MODES]
+    report=brief(p,frames,stress,decisions,now)
     v=np.column_stack([f.nav for f in frames]+[frames[0].equal_hold])
     if not np.isfinite(v).all() or v.min()<=0 or not np.allclose(v[0],1):
         raise ValueError('invalid NAV')
     rows=[[date,*row] for date,row in zip(dates,v.round(10).tolist())]
-    stops=[name+' 於 '+str(f.index[f.halt][0].date())+' 觸發停機' for name,f in zip(['動能＋反波動率','動能＋最低變異','LightGBM'],frames) if f.halt.any()]
+    stops=[name+' 於 '+str(f.index[f.halt][0].date())+' 觸發停機' for name,f in zip(LABELS,frames) if f.halt.any()]
     status='、'.join(stops)+'。觸發後預定次一交易日收盤清倉，之後持有現金。' if stops else '本次回測未觸發停機。'
-    html=(ROOT/'quantdesk/template.html').read_text().replace('DATASET',json.dumps(rows,separators=(',',':'),allow_nan=False)).replace('LASTDATE',str(last)).replace('BUILTAT',now.strftime('%Y-%m-%d %H:%M')).replace('STOPS',status)
+    html=(ROOT/'quantdesk/template.html').read_text().replace('DATASET',json.dumps(rows,separators=(',',':'),allow_nan=False)).replace('LASTDATE',str(last)).replace('BUILTAT',now.strftime('%Y-%m-%d %H:%M')).replace('STOPS',status).replace('REVIEW_BLOCK',report)
     for dest in OUT:
         dest.parent.mkdir(exist_ok=True,parents=True)
         dest.write_text(html)
