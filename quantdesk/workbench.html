@@ -1,0 +1,72 @@
+<style>
+#qd14 summary{font-weight:700}#qd14 details{margin:10px 0}#qd14 input{max-width:100%;width:100%;border:1px solid #cadbd9;padding:8px 4px;border-radius:7px;font:inherit;background:#f8fbfb}#qd14 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin:14px 0}#qd14 .scroll{overflow:auto}#qd14 td,#qd14 th{white-space:nowrap;padding:8px}#qd14 td:first-child,#qd14 th:first-child{position:sticky;left:0;background:white}#qd14 p{font-size:14px}#qd14 nav a{font-size:13px;letter-spacing:0}#qd14 .metric{padding:9px;background:#edf6f4;border-radius:10px}#qd14 .metric strong{display:block;font-size:18px}#qd14 button.primary{background:#13635b;color:white}#qd14 .err{color:#98372b}#qd14{scroll-margin-top:10px}
+</style>
+<div id="qd14">
+<nav style="margin:16px 0"><a href="#agents">模型辯論</a><a href="#library14">14 組策略</a><a href="#paper14">模擬帳戶</a><a href="#review14">風控報告</a></nav>
+<article id="agents"><small>MODEL DESK</small><h2>未來 21 個交易日 · 模型估計</h2>
+<div class="scroll"><table><thead><tr><th>ETF</th><th>嶺迴歸</th><th>隨機森林</th><th>方向</th></tr></thead><tbody>MODEL_ROWS</tbody></table></div>
+<p>每日以可取得完整標籤的歷史樣本重訓，估計從次一交易日收盤起算的報酬。未校準預測誤差，兩模型同向也不代表必然獲利。</p>
+<details open><summary>多空辯論與交叉覆核</summary>MODEL_CARDS<p>外部模型僅提供研究文字。回測、風控與模擬帳戶均獨立計算。</p></details></article>
+<article id="library14"><small>STRATEGY LIBRARY</small><section><h2>14 組策略比較</h2><select id="horizon14" aria-label="滾動區間"><option value="0">滾動 1 年</option><option value="1">滾動 3 年</option><option value="2">滾動 5 年</option></select></section>
+<p>全期績效與逐日滑動的年化報酬並列。點欄名排序，手機可左右滑動。</p>
+<div class="scroll"><table><thead id="head14"></thead><tbody id="rows14"></tbody></table></div>
+<details><summary>策略規則、DSR 與限制</summary><p>前四組主動策略接受多空篩選與 15% 停機。其他十組為研究對照，沒有停機或提案資格。單一標的採持有，固定配置用 5/25，再按每 21 日更新的規則另測 63 或 252 日相對強勢、63 日反波動、200 日均線以上各配三分之一。均次日收盤執行，單邊成本 0.10%。</p><p>滾動窗口以 252、756、1260 個交易日計算，正報酬率為獲利窗口比例，窗口彼此重疊。DSR 是以 14 次試驗估計的修正夏普機率，使用日夏普跨策略標準差、偏態及非超額峰度。策略間相關，亦未含過往所有研究試驗，僅為近似值，非未來勝率。</p></details></article>
+<article id="paper14"><small>PAPER ACCOUNT　/　TWD</small><h2>模擬帳戶與持倉</h2><p>獨立歷史沙盒，設定只存在此瀏覽器。每次開啟依最新還原行情重播，不會送單或改動提案開關。</p>
+<form id="paperForm"><div class="grid">
+<label>起始資金（元）<input id="fund14" type="number" min="1" max="1000000000" value="1000000" required></label>
+<label>起始決策日<input id="start14" type="date" min="2020-02-06" value="2020-02-06" required></label>
+<label>006208（%）<input id="w0" type="number" min="0" max="100" value="50" step="0.1" required></label>
+<label>00685L（%）<input id="w1" type="number" min="0" max="100" value="25" step="0.1" required></label>
+<label>00679B（%）<input id="w2" type="number" min="0" max="100" value="15" step="0.1" required></label>
+</div><section><label>再平衡 <select id="rule14"><option value="band">5/25 閾值</option><option value="hold">買進持有</option></select></label><label>回撤 <select id="stop14"><option value="yes">15% 停機</option><option value="no">不設限（研究）</option></select></label></section>
+<p>餘額留現金。任一部位（含現金）偏離目標達 5 個百分點或目標的 25%，取較小值，次日收盤調整。00685L 以每日約兩倍估計，使用實際 ETF 報酬，不重複加槓桿。</p>
+<button class="primary">重算並儲存</button> <button id="reset14" type="button">還原預設</button></form>
+<p role="status" id="status14"></p><div id="account14"></div></article></div>
+<div id="review14"></div>
+<script>
+(()=>{
+const book=BOOK_JSON,market=MARKET_JSON,el=id=>document.getElementById(id),pct=v=>v==null?'—':(v*100).toFixed(2)+'%',money=v=>Math.round(v).toLocaleString('zh-TW');
+let key=0,desc=false;
+function render(){
+const cols=['策略','累積','最大回撤','夏普','DSR','最差年化','年化中位','正報酬率'];
+el('head14').innerHTML='<tr>'+cols.map((s,i)=>'<th><button>'+s+(key===i?(desc?' ↓':' ↑'):'')+'</button></th>').join('')+'</tr>';
+el('head14').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{desc=key===i?!desc:true;key=i;render()});
+const rows=book.map(r=>[...r.slice(0,5),...(r[5][+el('horizon14').value]||[null,null,null])]);
+if(key||desc) rows.sort((a,b)=>(desc?-1:1)*(key?a[key]-b[key]:a[0].localeCompare(b[0])));
+el('rows14').innerHTML=rows.map(r=>'<tr>'+r.map((v,i)=>'<td>'+(i===0?v:i===3?v.toFixed(2):pct(v))+'</td>').join('')+'</tr>').join('')
+}
+el('horizon14').onchange=render;render();
+const fields=['fund14','start14','w0','w1','w2','rule14','stop14'],storage='prstk-qd14-settings',form=el('paperForm');
+el('start14').max=market.at(-1)[0];
+try{const saved=JSON.parse(localStorage.getItem(storage));if(saved) fields.forEach(k=>el(k).value=saved[k])}catch{}
+function simulate(save){
+const status=el('status14');status.className='err';el('account14').innerHTML='';
+if(!form.checkValidity()){status.textContent='請確認日期、資金與權重。';return}
+const t=[0,1,2].map(i=>+el('w'+i).value/100),sum=a=>a.reduce((x,y)=>x+y,0),capital=+el('fund14').value;
+if(sum(t)>1.00000001){status.textContent='總權重超過 100%，尚未儲存。';return}
+t.push(Math.max(0,1-sum(t)));
+let cash=capital,units=[0,0,0],peak=capital,dd=0,nav=capital,fees=0,halt=false,next='建倉',events=[],values,w;
+const dates=market.filter(r=>r[0]>=el('start14').value);
+if(!dates.length){status.textContent='沒有對應行情';return}
+dates.forEach(([date,...prices],j)=>{
+values=units.map((u,i)=>u*prices[i]);nav=cash+sum(values);
+if(j&&next){
+ const goal=halt?[0,0,0]:t.slice(0,3);let fee=0;
+ for(let n=0;n<10;n++)fee=.001*sum(goal.map((a,i)=>Math.abs((nav-fee)*a-values[i])));
+ nav-=fee;fees+=fee;const delta=goal.map((a,i)=>nav*a-values[i]);values=goal.map(a=>nav*a);units=values.map((v,i)=>v/prices[i]);cash=nav-sum(values);
+ events.push([date,next,...delta,fee]);next='';
+}
+w=[...values,cash].map(v=>v/nav);peak=Math.max(peak,nav);dd=Math.min(dd,nav/peak-1);
+if(!halt&&j){
+ if(el('stop14').value==='yes'&&dd<=-.15){halt=true;next='清倉'}
+ else if(el('rule14').value==='band'&&w.some((a,i)=>Math.abs(a-t[i])>1e-10&&Math.abs(a-t[i])+1e-10>=Math.min(.05,t[i]*.25)))next='再平衡';
+}
+});
+status.className='';status.textContent=dates.at(-1)[0]+' · '+(halt?'已停機':'模擬中')+(next?' · 下次收盤待'+next:'')+' · 累計成本 '+money(fees)+' 元';
+if(save)try{localStorage.setItem(storage,JSON.stringify(Object.fromEntries(fields.map(k=>[k,el(k).value]))));status.textContent+=' · 已儲存'}catch{status.textContent+=' · 無法儲存'}
+const table=(head,body)=>'<div class="scroll"><table><thead><tr>'+head.map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+el('account14').innerHTML='<div class="grid">'+[['帳戶淨值',money(nav)],['累積報酬',pct(nav/capital-1)],['最大回撤',pct(dd)],['估計台股曝險',pct(w[0]+2*w[1])]].map(([a,b])=>'<div class="metric">'+a+'<strong>'+b+'</strong></div>').join('')+'</div>'+table(['持倉','目標','實際','市值（元）'],['006208','00685L','00679B','現金'].map((a,i)=>[a,pct(t[i]),pct(w[i]),money(w[i]*nav)]))+'<details><summary>成交紀錄 · '+events.length+' 次（正買負賣，元）</summary>'+table(['日期','類型','006208','00685L','00679B','成本'],events.reverse().map(r=>[...r.slice(0,2),...r.slice(2).map(money)]))+'</details>'
+}
+form.onsubmit=e=>{e.preventDefault();simulate(true)};el('reset14').onclick=()=>{form.reset();try{localStorage.removeItem(storage)}catch{}simulate(false)};simulate(false)
+})();
+</script>

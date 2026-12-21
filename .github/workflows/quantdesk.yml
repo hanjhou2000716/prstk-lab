@@ -33,6 +33,10 @@ jobs:
         working-directory: quantdesk
       - name: Download adjusted prices and replay
         env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL }}
+          XAI_MODEL: ${{ vars.XAI_MODEL }}
           QUANTDESK_PAPER: ${{ vars.QUANTDESK_PAPER }}
         run: |
           for delay in 0 30 90; do
@@ -43,7 +47,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: report
-          path: docs/quantdesk/index.html
+          path: |
+            docs/quantdesk/index.html
+            report.txt
           if-no-files-found: error
           retention-days: 3
   publish:
@@ -62,9 +68,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: report
-          path: docs/quantdesk
+          path: delivery
       - name: Preserve the report in both Astro and Pages
         run: |
+          cp delivery/docs/quantdesk/index.html docs/quantdesk/index.html
           cp docs/quantdesk/index.html public/quantdesk/index.html
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
@@ -76,3 +83,9 @@ jobs:
           path: docs
       - id: deploy
         uses: actions/deploy-pages@v4
+      - name: Telegram research brief after deployment
+        if: github.event_name == 'schedule'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python3 quantdesk/notify.py
