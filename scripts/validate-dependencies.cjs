@@ -2,7 +2,7 @@ const fs = require('node:fs');
 
 const packageJson = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 const lockfile = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
-const requiredVersion = '3.1.6';
+const requiredVersion = '3.1.9';
 const installedVersion = lockfile.packages?.['node_modules/fast-uri']?.version;
 const overrideVersion = packageJson.overrides?.['fast-uri'];
 
