@@ -35,3 +35,11 @@ def overview(root,now):
         data=old
         notice='<aside>跨市場行情更新未完成，保留上次快照。請核對收盤日。</aside>'
     return page.replace('PRICES15',data).replace('NOTICE15',notice)
+
+def sessions(now):
+    import exchange_calendars as ec
+    out=[]
+    for code in ['XTAI','XNYS']:
+        cal=ec.get_calendar(code,start=str(now.date()-timedelta(days=12)),end=str(now.date()+timedelta(days=42)))
+        out.append([[int(r.open.timestamp()*1000),int(r.close.timestamp()*1000)] for r in cal.schedule.itertuples()])
+    return json.dumps(out,separators=(',',':'))

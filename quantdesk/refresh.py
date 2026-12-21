@@ -1,4 +1,4 @@
-from markets import overview
+from markets import overview,sessions
 """Rebuild both copies only after every strategy and market check succeeds."""
 import json
 from datetime import datetime,timedelta
@@ -44,6 +44,7 @@ def refresh(p,now):
         return json.dumps(x,allow_nan=False,ensure_ascii=False,separators=(',',':'))
     block=(ROOT/'quantdesk/workbench.html').read_text().replace('MARKET_JSON',encode(market)).replace('BOOK_JSON',encode(book)).replace('MODEL_ROWS',models).replace('MODEL_CARDS',cards)
     html=html.replace('BENCH_BLOCK',block).replace('OVERVIEW_BLOCK',overview(ROOT,now))
+    html=html.replace('MOBILE16',(ROOT/'quantdesk/mobile.html').read_text().replace('SESSIONS16',sessions(now)))
     (ROOT/'report.txt').write_text(note)
     for dest in OUT:
         dest.parent.mkdir(exist_ok=True,parents=True)

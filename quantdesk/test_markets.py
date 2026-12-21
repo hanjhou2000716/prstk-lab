@@ -19,3 +19,10 @@ class QuoteTests(unittest.TestCase):
     def test_invalid(self):
         self.raw['Adj Close'].iloc[-10,0]=0
         with self.assertRaises(ValueError):pack(self.raw,self.now)
+    def test_market_hours(self):
+        from markets import sessions
+        tw,us=json.loads(sessions(self.now))
+        for market,day,start,end in [(tw,24,9,13.5),(us,24,22.5,26),(us,23,22.5,29)]:
+            t=self.now.replace(day=day,hour=0).timestamp()*1000
+            self.assertIn([t+start*3600000,t+end*3600000],market)
+            if day==24: self.assertFalse(any(t+86400000<=a<t+172800000 for a,b in market))

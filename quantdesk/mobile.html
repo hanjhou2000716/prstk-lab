@@ -1,0 +1,97 @@
+<style>
+:root{--pos:#bd453b;--neg:#087664}
+.live16{display:inline-flex;align-items:center;gap:6px;color:#64737b;font-size:12px;font-weight:500;margin-left:10px;vertical-align:middle}
+.live16:before{content:"";width:7px;height:7px;border-radius:50%;background:#a1acb0}
+.live16.on{color:var(--pos)}.live16.on:before{background:#e13a35}
+@media(prefers-reduced-motion:no-preference){.live16.on:before{animation:beat16 1.8s ease-in-out infinite}@keyframes beat16{0%,100%{box-shadow:0 0 0 0 #e13a353f;opacity:1}50%{box-shadow:0 0 0 5px #e13a3508;opacity:.55}}}
+#market15 .time16{font-size:12px;color:var(--muted);padding:0 0 10px}
+#dock16,#cards16,#sort16{display:none}
+#breadth16{display:flex;gap:14px;align-items:center;margin-bottom:16px;font-size:13px}
+#breadth16>div{flex:1;display:flex;gap:3px}.piece16{height:6px;border-radius:4px}
+.hist16{display:grid;grid-template-columns:100px 1fr 80px;align-items:center;gap:8px;font-size:13px;padding:5px 0}
+.hist16>div{background:linear-gradient(90deg,#f5f5f2 49.85%,#9caaae 50%,#f5f5f2 50.15%);border-radius:3px;height:14px}.hist16 i{display:block;height:100%;border-radius:3px}.hist16 strong{text-align:right}
+#bars16{margin:15px 0 0}#bars16 summary{font-size:14px}
+#ring16{display:flex;align-items:center;gap:24px;justify-content:center;padding:10px 0 18px}
+.ring16{width:140px;aspect-ratio:1;border-radius:50%;display:grid;place-items:center}
+.ring16 span{width:76%;aspect-ratio:1;background:#fff;border-radius:50%;display:grid;place-content:center;text-align:center;font-size:12px}
+.ring16 b{font-size:18px}#ring16 ul{list-style:none;padding:0;margin:0;flex:1;max-width:280px;font-size:14px}
+#ring16 li{display:flex;align-items:center;gap:6px;padding:4px 0}#ring16 li b{margin-left:auto}#ring16 i{height:9px;width:9px;border-radius:50%}
+#rows14 td:nth-child(2),#performanceRows td:nth-child(2){font-weight:bold}
+#rows14 td:nth-child(3),#performanceRows td:nth-child(4){color:var(--neg)}
+#rows14 tr:hover,#performanceRows tr:hover{background:#f6f6f3}
+@media(max-width:760px){
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+.jump15{display:none}#dock16{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;inset:auto 0 0;z-index:50;border-top:1px solid var(--line);background:#fffefbf7;backdrop-filter:blur(16px);gap:0;padding:6px 3px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 22px #24384009}
+#dock16 a{font:500 12px system-ui;letter-spacing:0;text-align:center;color:#596970;display:grid;justify-items:center;padding:5px 0;gap:3px;border-radius:10px}
+#dock16 svg{height:21px;width:21px;margin:0;display:block;background:none}
+#dock16 a[aria-current]{background:#f7ede4;color:#974717;font-weight:700}
+#dock16 a:active,.stock15:active{transform:scale(.96)}
+#intro15 h1{margin:0}#intro15{margin-top:14px}
+#market15 .time16{padding-bottom:8px}.grid15 article{padding-bottom:3px}
+#market15 .grid15 time{font-size:11px}
+#actions15{width:100%;display:grid;grid-template-columns:repeat(5,1fr);background:#f5f4ef;padding:3px;border-radius:10px;gap:0}
+#actions15 button{border:0;background:transparent;padding:6px 0;font-size:13px}
+#actions15 button[aria-pressed=true]{background:#fff;color:#213c47;box-shadow:0 1px 4px #26414b20}
+button,select,summary{min-height:42px}summary{align-content:center}#qd14 input{font-size:16px;min-height:44px}
+#market15 select{max-width:100%}#pair15{width:100%}#pair15+div{display:flex;gap:8px;width:100%}#pair15+div select{flex:1}
+#library14>.scroll{display:none}#sort16{display:block;margin:8px 0;width:100%}#cards16{display:block}
+#qd14 #cards16 details{padding:4px 10px;margin:6px 0}
+#cards16 summary{display:grid;grid-template-columns:1fr auto 12px;align-items:center;column-gap:6px;font-size:14px;padding:6px 0;cursor:pointer}
+#cards16 summary::-webkit-details-marker{display:none}
+#cards16 summary:after{content:'＋';font-weight:400;color:#67767e}#cards16 details[open] summary:after{content:'−'}
+#cards16 summary span{grid-column:1/3;grid-row:2;background:#eee;border-radius:3px;height:4px;margin:6px 0 2px}#cards16 summary i{height:100%;border-radius:3px;display:block}
+#cards16 dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;color:#65747c;margin:6px 0}
+#cards16 dd{font-size:15px;font-weight:600;margin:0;color:var(--ink)}
+.hist16{grid-template-columns:60px 1fr 70px;gap:6px}#ring16{gap:12px}.ring16{width:106px}#ring16 li{font-size:12px}
+#compare15,#agents,#library14,#paper14,#review14{scroll-margin-top:10px}
+}
+</style>
+<nav id="dock16" aria-label="主要功能"></nav>
+<script>
+(()=>{
+const calendar=SESSIONS16,find=id=>document.getElementById(id),q=s=>document.querySelector(s);
+const time=new Intl.DateTimeFormat('zh-TW',{timeZone:'Asia/Taipei',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const heads=['twtime','ustime'].map((id,i)=>{
+ const el=find(id);el.textContent=el.textContent.replace('　',' · 收盤 ');
+ const status=document.createElement('span');status.className='live16';el.previousElementSibling.append(status);
+ const hint=document.createElement('div');hint.className='time16';el.parentElement.after(hint);return [status,hint]
+});
+function clock(){
+ const now=Date.now();
+ calendar.forEach((hours,i)=>{
+ const [status,hint]=heads[i],slot=hours.find(([a,b])=>b>now),valid=slot&&now>=hours[0][0],on=valid&&now>=slot[0];
+ status.classList.toggle('on',!!on);status.textContent=!valid?'時段待更新':on?'交易中':'休市中';
+ hint.textContent=valid?(on?'本場收盤 ':'下次開盤 ')+time.format(slot[on?1:0])+'（台灣時間）':'交易日曆需更新'
+ })
+}
+clock();setInterval(clock,15000);document.addEventListener('visibilitychange',clock);
+const nav=[['market15','行情','M3 19V5M3 19H21M6 14L11 9L14 12L21 5'],['compare15','圖表','M5 4V20M12 2V21M19 6V19M3 8H7V15H3ZM10 6H14V11H10ZM17 10H21V16H17Z'],['agents','模型','M3 4H21V17H12L6 21V17H3ZM7 9H17M7 13H13'],['library14','策略','M3 4H10V11H3ZM14 4H21V11H14ZM3 15H10V21H3ZM14 15H21V21H14Z'],['paper14','帳戶','M3 6H21V20H3ZM3 6L16 2V6M21 11H14V15H21'],['review14','風控','M12 2L21 6V11Q20 18 12 22Q4 18 3 11V6ZM8 12L11 15L16 9']];
+const dock=find('dock16');
+dock.innerHTML=nav.map(([id,n,d],i)=>'<a href="#'+(i?id:'top')+'"><svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="'+d+'"/></svg>'+n+'</a>').join('');
+document.body.id='top';
+function highlight(){let ix=0;nav.forEach(([id],i)=>{if(find(id).getBoundingClientRect().top<innerHeight*.28)ix=i});[...dock.children].forEach((a,i)=>i===ix?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'))}
+highlight();addEventListener('scroll',highlight,{passive:true});addEventListener('resize',highlight);
+const change=[...document.querySelectorAll('.stock15')].map(b=>[b.querySelector('b').textContent,parseFloat(b.lastElementChild.firstChild.textContent)]).sort((a,b)=>b[1]-a[1]);
+const pos=change.filter(a=>a[1]>0).length,neg=change.filter(a=>a[1]<0).length,flat=change.length-pos-neg;
+find('intro15').insertAdjacentHTML('afterend','<div id="breadth16"><b class="up15">'+pos+' 漲</b><div>'+[pos,flat,neg].map((v,i)=>v?'<span class="piece16" style="flex:'+v+';background:'+['var(--pos)','#ccc','var(--neg)'][i]+'"></span>':'').join('')+'</div><b class="dn15">'+neg+' 跌</b><span>'+flat+' 平</span></div>');
+const max=Math.max(.01,...change.map(a=>Math.abs(a[1])));
+q('.grid15').nextElementSibling.insertAdjacentHTML('afterend','<details id="bars16"><summary>八檔收盤漲跌排行 · 原幣</summary>'+change.map(([n,v])=>'<div class="hist16"><b>'+n+'</b><div><i style="margin-left:'+(50+Math.min(0,v/max*50))+'%;width:'+Math.abs(v/max*50)+'%;background:'+(v<0?'var(--neg)':'var(--pos)')+'"></i></div><strong class="'+(v<0?'dn15':'up15')+'">'+(v>0?'+':'')+v.toFixed(2)+'%</strong></div>').join('')+'</details>');
+q('.grid15').nextElementSibling.textContent+=' 開盤燈號依例行交易時段，不含盤前、盤後或臨時停市，報價為最近收盤。';
+const headings=['策略','累積','最大回撤','夏普','DSR','最差年化','年化中位','正報酬率'];
+q('#library14>.scroll').insertAdjacentHTML('beforebegin','<select id="sort16" aria-label="策略排名">'+headings.slice(1).map((v,i)=>'<option value="'+(i+1)+'">依'+v+'排序</option>').join('')+'</select><div id="cards16"></div>');
+function cards(){
+ const k=+find('sort16').value;
+ const rows=[...find('rows14').rows].map(r=>[...r.cells].map(c=>c.textContent)).sort((a,b)=>parseFloat(b[k])-parseFloat(a[k]));
+ const max=Math.max(.01,...rows.map(r=>Math.abs(parseFloat(r[k])||0)));
+ find('cards16').innerHTML=rows.map((r,j)=>'<details><summary>'+(j+1)+'　'+r[0]+'<b class="'+(parseFloat(r[k])<0?'dn15':'up15')+'">'+r[k]+'</b><span><i style="background:'+(parseFloat(r[k])<0?'var(--neg)':'#55798c')+';width:'+Math.abs((parseFloat(r[k])||0)/max*100)+'%"></i></span></summary><dl>'+r.slice(1).map((v,i)=>'<div><dt>'+headings[i+1]+'</dt><dd>'+v+'</dd></div>').join('')+'</dl></details>').join('')
+}
+cards();find('sort16').onchange=cards;new MutationObserver(cards).observe(find('rows14'),{childList:true});
+function ring(){
+ const table=q('#account14 table');if(!table)return;
+ const rows=[...table.tBodies[0].rows].map(r=>[r.cells[0].textContent,r.cells[2].textContent]),colors=['#335873','#c17740','#4a917e','#c6d0d4'];
+ let sum=0;const fill=rows.map((r,i)=>{let start=sum;sum+=parseFloat(r[1]);return colors[i]+' '+start+'% '+sum+'%'}).join(',');
+ const box=document.createElement('div');box.id='ring16';box.innerHTML='<div class="ring16" style="background:conic-gradient('+fill+')"><span>投入比重<b>'+Math.max(0,100-parseFloat(rows.at(-1)[1])).toFixed(1)+'%</b></span></div><ul>'+rows.map(([n,v],i)=>'<li><i style="background:'+colors[i]+'"></i>'+n+'<b>'+v+'</b></li>').join('')+'</ul>';table.parentElement.before(box)
+}
+ring();new MutationObserver(()=>{if(!find('ring16'))ring()}).observe(find('account14'),{childList:true})
+})();
+</script>
