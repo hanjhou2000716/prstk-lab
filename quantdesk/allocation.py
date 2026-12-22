@@ -20,7 +20,8 @@ def parse(body):
         values[d]=round(v,9)
     return values
 
-def mount(root):
+def mount(root,days=()):
+    from bridge import SEED,extend
     previous=root/'public/quantdesk/index.html'
     marker='const qdHistory='
     text=previous.read_text() if previous.exists() else ''
@@ -29,19 +30,47 @@ def mount(root):
     if marker in text:
         source=text.split('data-source-rev="',1)[1].split('"')[0]
     status=''
+    cached=prior
+    stamp=re.search(r'data-official="([0-9-]{10})"',text)
+    if stamp: prior=[row for row in prior if row[0]<=stamp[1]]
+    source_ledger=None
     try:
         sha=json.loads(read('https://api.github.com/repos/'+REPO+'/commits/main'))['sha']
         if not re.fullmatch('[a-f0-9]{40}',sha):raise ValueError('sha')
         if sha!=source:
+            ledgers={}
             def load(code):
-                return parse(read(f'https://raw.githubusercontent.com/{REPO}/{sha}/site/data/backtests/{code}.csv'))
+                body=read(f'https://raw.githubusercontent.com/{REPO}/{sha}/site/data/backtests/{code}.csv')
+                if code in IDS[6:10]:
+                    ledgers[code]={r['date']:r for r in csv.DictReader(io.StringIO(body))}
+                return parse(body)
             with ThreadPoolExecutor(max_workers=4) as pool:
                 maps=list(pool.map(load,IDS))
             common=sorted(set.intersection(*map(set,maps)))
             if not set(row[0] for row in prior).issubset(common): raise ValueError('missing dates')
             prior=[[d]+[m[d] for m in maps] for d in common]
             source=sha
+            source_ledger=[[float(ledgers[c][common[-1]][key]) for key in ('collateral_value','target_value','debt')] for c in IDS[6:10]]
     except Exception:
         status='本次未能同步，使用上次完整快照。'
         print('::warning::Allocation lab retained previous data')
-    return (root/'quantdesk/allocation.html').read_text().replace('ENGINE_JS',(root/'quantdesk/engine.js').read_text()).replace('HISTORY_JSON',json.dumps(prior,separators=(',',':'),allow_nan=False)).replace('SOURCE_SHA',source).replace('SYNC_NOTICE',status)
+    official=prior[-1][0]
+    if source_ledger is None and source=='93464eaa4f0a3aedd26e35d1a01f131f1f74b80c':
+        source_ledger=SEED
+    prev=re.search(r'data-ledger="([0-9eE.,+\[\] -]+)"',text)
+    if source_ledger is None and prev and stamp and stamp[1]==official:
+        source_ledger=json.loads(prev[1])
+    if days and official<days[-1]:
+        try:
+            if not source_ledger: raise ValueError('no financing state')
+            prior=extend(prior,days,source_ledger)
+        except Exception as exc:
+            print('::warning::ETF extension unavailable',type(exc).__name__,str(exc)[:100])
+            if cached[-1][0]>official: prior=cached
+        if prior[-1][0]>official:
+            status+=' ETF 原站至 '+official+'，後續由 QuantDesk 依收盤價與原站質押餘額暫算，原站更新後覆核替換。'
+        if prior[-1][0]<days[-1]:
+            status+=' 配置資料尚待來源補齊。'
+    print('ETF NAV official',official,'display',prior[-1][0])
+    extra='data-official="'+official+'" data-ledger="'+json.dumps(source_ledger or [],allow_nan=False)+'"'
+    return (root/'quantdesk/allocation.html').read_text().replace('data-source-rev=',extra+' data-source-rev=').replace('ENGINE_JS',(root/'quantdesk/engine.js').read_text()).replace('HISTORY_JSON',json.dumps(prior,separators=(',',':'),allow_nan=False)).replace('SOURCE_SHA',source).replace('SYNC_NOTICE',status)

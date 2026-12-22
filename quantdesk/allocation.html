@@ -249,6 +249,7 @@ function catalog(){
  const info=lib.querySelector('p');
  info.before(box);
  info.textContent='原策略 '+market[0][0]+' 至 '+market.at(-1)[0]+'，新增配置 '+dates[start]+' 至 '+dates[end]+'。交易日與成本口徑有差異。優化含選參期，DSR 僅列原策略。';
+ if(document.querySelector('#alloc').dataset.official<dates[end])info.append(' ETF 與優化含暫算值，等原站覆核。');
  const link=document.createElement('a');link.href='#alloc';link.textContent='查看驗證期與自訂配置 →';info.append(' ',link);
  groups.forEach((rows,i)=>{
   const button=document.createElement('button');

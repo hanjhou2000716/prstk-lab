@@ -28,7 +28,7 @@ def branding(html):
     if 'class="qdLogo"' not in html: raise ValueError('missing QuantDesk wordmark')
     if 'id="qdIcon"' not in html:
         html=html.replace('</title>',f'</title><link id="qdIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{icon}">')
-    return html.replace('V1.8.1</small></header>','V1.8.3</small></header>')
+    return html.replace('V1.8.1</small></header>','V1.8.4</small></header>')
 
 def library(html):
     html=branding(html)
@@ -38,7 +38,7 @@ def library(html):
     if ext not in html:
         if html.count(hook)!=1: raise ValueError('strategy library hook unavailable')
         html=html.replace(hook,hook+ext)
-    return (html.replace('V1.7</small></header>','V1.8.3</small></header>')
+    return (html.replace('V1.7</small></header>','V1.8.4</small></header>')
             .replace('14 組策略比較','策略比較').replace('>14 組策略<','>策略比較<')
             .replace("(a,b)=>(desc?-1:1)*(key?", "(a,b)=>a[key]==null?+(b[key]!=null):b[key]==null?-1:(desc?-1:1)*(key?")
             .replace("parseFloat(b[k])-parseFloat(a[k])","(isNaN(parseFloat(b[k]))?-Infinity:parseFloat(b[k]))-(isNaN(parseFloat(a[k]))?-Infinity:parseFloat(a[k]))"))
@@ -74,7 +74,7 @@ def refresh(p,now):
     html=html.replace('BENCH_BLOCK',block).replace('OVERVIEW_BLOCK',overview(ROOT,now))
     html=html.replace('MOBILE16',(ROOT/'quantdesk/mobile.html').read_text().replace('SESSIONS16',sessions(now)))
     shell=(ROOT/'quantdesk/app.html').read_text().replace('INDEX17',indices(now))
-    html=html.rsplit('</html>',1)[0]+mount(ROOT)+shell+'</html>'
+    html=html.rsplit('</html>',1)[0]+mount(ROOT,dates)+shell+'</html>'
     (ROOT/'report.txt').write_text(note)
     for dest in OUT:
         dest.parent.mkdir(exist_ok=True,parents=True)

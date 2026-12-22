@@ -41,10 +41,26 @@ def overview(root,now):
                     if d not in bars['Close'].index and d<=until:
                         bars['Close'].loc[d]=prev[1]
                         bars['Adj Close'].loc[d]=prev[4][prev[0]]
+                    history=pd.Series(prev[4],dtype=float)
+                    history.index=pd.to_datetime(history.index)
+                    if len(history)>1 and history.index[-1]==d and d<=until and history.index[-2] not in bars["Close"].index:
+                        bars["Close"].loc[history.index[-2]]=prev[1]-prev[2]
+                    adj=bars['Adj Close']
+                    holes=history.loc[adj.index.min():until].index.difference(adj.index)
+                    for missing in holes:
+                        anchors=history.index.intersection(adj.index)
+                        anchors=anchors[anchors<missing][-3:]
+                        if len(anchors)==3:
+                            scale=adj.loc[anchors]/history.loc[anchors]
+                            if scale.max()/scale.min()<1.0005:
+                                adj.loc[missing]=history[missing]*scale.median()
                 v=pd.DataFrame(bars).sort_index()
+                # Historical chart gaps may have adjusted prices only.
+                closes=v['Close'].dropna()
+                v['Close']=v['Close'].fillna(v['Adj Close'])
                 if i<4 and v.index[-1]!=target: raise ValueError('missing Taiwan close')
                 if len(v)<260 or not np.isfinite(v.values).all() or v.min().min()<=0: raise ValueError('invalid bars')
-                x=v['Close']
+                x=closes
                 item=[str(x.index[-1].date()),float(x.iloc[-1]),float(x.iloc[-1]-x.iloc[-2]),float(x.iloc[-1]/x.iloc[-2]-1),dict(zip(v.index.strftime('%Y-%m-%d'),v['Adj Close'].round(6).tolist()))]
                 if prior and item[0]<prev[0]: raise ValueError('regression')
                 items.append(item)

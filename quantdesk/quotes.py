@@ -5,12 +5,6 @@ from functools import lru_cache
 import pandas as pd
 import numpy as np
 
-# Verified exchange closes for recovery of the December outage only.
-# https://www.twse.com.tw/zh/trading/historical/stock-day.html
-# https://tw.stock.yahoo.com/quote/00679B.TWO/history
-RECOVERY={'2026-12-22':{'006208.TW':203.55,'00685L.TW':7.79,'00679B.TWO':26.35,
-                        '2330.TW':2145.,'^TWII':38667.49,'00631L.TW':24.16}}
-
 def last_session(now):
     import exchange_calendars as ec
     cutoff=now.date()-timedelta(days=int(now.hour<15))
@@ -32,11 +26,6 @@ def supplement(x,code,target,field='Adj Close'):
     short=recent(code)[field].loc[:target]
     if len(short):
         x=short.combine_first(x).sort_index()
-    for date,close in RECOVERY.items():
-        d=pd.Timestamp(date)
-        if d==target and code in close and d not in x.index:
-            print('Verified outage recovery',code,date)
-            x.loc[d]=close[code]
     return x
 
 def reconcile(raw,prior,target):
