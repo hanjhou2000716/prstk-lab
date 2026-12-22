@@ -1,6 +1,7 @@
 import AOS from 'aos';
 import { createIcons, icons } from 'lucide';
 import 'aos/dist/aos.css';
+import legacyToolIds from '../data/legacy-tool-ids.json';
 import type { Tool, ToolCategory } from '../types/tool';
 
 const lucide = {
@@ -115,8 +116,9 @@ const bootstrap = () => {
       try {
         const legacyValues = JSON.parse(localStorage.getItem(legacyKey) || '[]');
         const migrated = new Set((Array.isArray(legacyValues) ? legacyValues : [])
-          .map(index => toolCatalog[Number(index)]?.id)
-          .filter(Boolean));
+          .map(index => typeof index === 'number' || (typeof index === 'string' && /^\d+$/.test(index)) ? Number(index) : NaN)
+          .map(index => Number.isInteger(index) && index >= 0 ? legacyToolIds[index] : undefined)
+          .filter((id): id is string => typeof id === 'string' && toolById.has(id)));
         saveStoredSet(storageKey, migrated);
         return migrated;
       } catch { return new Set(); }
