@@ -15,7 +15,7 @@ const slugs = new Set();
 const urls = new Set();
 
 if (!Array.isArray(tools)) throw new Error('src/data/tools.json must contain an array');
-if (tools.length !== 36) throw new Error(`Expected 36 tools, found ${tools.length}`);
+if (tools.length !== 35) throw new Error(`Expected 35 tools, found ${tools.length}`);
 
 for (const tool of tools) {
   for (const field of required) {

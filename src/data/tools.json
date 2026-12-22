@@ -542,72 +542,6 @@
     "featured": true
   },
   {
-    "id": "echoequity",
-    "slug": "echoequity",
-    "name": "📊 台股量子動能",
-    "brandName": "TWETQ Engine",
-    "summary": "以多因子量化模型掃描台股動能、基本面與籌碼條件，提供客觀的選股與數據評估參考。",
-    "description": "台股多因子量化篩選：透過統計模型與演算法，全自動掃描並篩選符合動能、基本面與籌碼優勢的台股個股。客觀訊號與數據評估：以數據指標取代主觀交易情緒，提升盤後選股效率。",
-    "categories": [
-      "strategy"
-    ],
-    "useCases": [
-      "拒絕憑感覺交易、重視統計期望值與客觀訊號的量化投資人。",
-      "需要在盤後快速從台股市場篩選標的的波段與短線交易者。"
-    ],
-    "markets": [
-      "台股"
-    ],
-    "assetClasses": [
-      "股票"
-    ],
-    "analysisTypes": [
-      "量化",
-      "技術分析",
-      "基本面"
-    ],
-    "pricing": "unknown",
-    "requiresLogin": "unknown",
-    "language": [],
-    "mobileSupport": "unknown",
-    "dataSources": [],
-    "updateFrequency": "unknown",
-    "status": "pending-verification",
-    "lastVerifiedAt": "2026-08-28",
-    "verifiedBy": "PRStK Lab catalog submission; service not independently verified",
-    "features": [
-      "以多因子統計模型自動篩選台股動能、基本面與籌碼優勢標的。",
-      "提供客觀量化訊號與數據評估，降低主觀情緒對選股的干擾。"
-    ],
-    "limitations": [
-      "服務內容、資料更新與登入要求尚待 PRStK Lab 逐項驗證，使用前請以外部服務公告為準。"
-    ],
-    "targetUsers": [
-      "拒絕憑感覺交易、重視統計期望值與客觀訊號的量化投資人。",
-      "需要在盤後快速從台股市場篩選標的的波段與短線交易者。"
-    ],
-    "tags": [
-      "台股",
-      "量化",
-      "選股",
-      "技術分析",
-      "基本面",
-      "籌碼"
-    ],
-    "aliases": [
-      "TWETQ",
-      "台股量子",
-      "量化動能",
-      "多因子選股"
-    ],
-    "url": "https://twetq.com/",
-    "screenshots": [],
-    "relatedTools": [],
-    "relatedResearch": [],
-    "riskNotice": "外部服務內容可能延遲或變更，不構成投資建議。",
-    "featured": false
-  },
-  {
     "id": "beta-align",
     "slug": "beta-align",
     "name": "⚖️ 極智再平衡系統",
@@ -946,63 +880,6 @@
     "featured": false
   },
   {
-    "id": "solitude",
-    "slug": "solitude",
-    "name": "☯️ 紀律交易系統",
-    "brandName": "Solitude",
-    "summary": "交易紀律工具：提供個人化交易計畫模板、風控規則與停損停利設定。",
-    "description": "交易紀律工具：提供個人化交易計畫模板、風控規則與停損停利設定。 策略回測功能：快速回測交易策略歷史表現，掌握台股勝率與損益期望值。",
-    "categories": [
-      "allocation"
-    ],
-    "useCases": [
-      "極度重視交易紀律、期望改掉情緒化交易習慣的投資人。",
-      "希望透過系統化、機械式嚴格執行交易計畫的散戶或專業交易者。"
-    ],
-    "markets": [],
-    "assetClasses": [],
-    "analysisTypes": [],
-    "pricing": "unknown",
-    "requiresLogin": "unknown",
-    "language": [],
-    "mobileSupport": "unknown",
-    "dataSources": [],
-    "updateFrequency": "unknown",
-    "status": "unavailable",
-    "lastVerifiedAt": "2026-08-08",
-    "verifiedBy": "PRStK Lab link monitor",
-    "features": [
-      "交易紀律工具：提供個人化交易計畫模板、風控規則與停損停利設定。",
-      "策略回測功能：快速回測交易策略歷史表現，掌握台股勝率與損益期望值。"
-    ],
-    "limitations": [
-      "尚未完成逐項服務驗證，使用前請以外部服務最新說明為準。"
-    ],
-    "targetUsers": [
-      "極度重視交易紀律、期望改掉情緒化交易習慣的投資人。",
-      "希望透過系統化、機械式嚴格執行交易計畫的散戶或專業交易者。"
-    ],
-    "tags": [
-      "全球",
-      "風控",
-      "資產配置",
-      "長期投資",
-      "波段"
-    ],
-    "aliases": [
-      "紀律交易",
-      "交易計畫",
-      "停損紀律",
-      "交易日誌"
-    ],
-    "url": "https://disciplined-trading.streamlit.app/",
-    "screenshots": [],
-    "relatedTools": [],
-    "relatedResearch": [],
-    "riskNotice": "外部服務內容可能延遲或變更，不構成投資建議。",
-    "featured": true
-  },
-  {
     "id": "aevum-sandbox",
     "slug": "aevum-sandbox",
     "name": "⏳ 退休沙盒模擬",
@@ -1165,63 +1042,6 @@
       "注意訊號"
     ],
     "url": "https://attnup.com/trending",
-    "screenshots": [],
-    "relatedTools": [],
-    "relatedResearch": [],
-    "riskNotice": "外部服務內容可能延遲或變更，不構成投資建議。",
-    "featured": false
-  },
-  {
-    "id": "margin-copilot",
-    "slug": "margin-copilot",
-    "name": "🧭 槓桿領航員",
-    "brandName": "Margin Copilot",
-    "summary": "整戶維持率動態監管：即時整合股票質押、融資做多與融券做空部位，自動計算總擔保品市值、總負債與整體維持率，並透過無印風視覺燈號即時預警展期線（166%）與斷頭追繳線（130%）。",
-    "description": "整戶維持率動態監管：即時整合股票質押、融資做多與融券做空部位，自動計算總擔保品市值、總負債與整體維持率，並透過無印風視覺燈號即時預警展期線（166%）與斷頭追繳線（130%）。 壓力測試與去槓桿試算：內建 DEVTPS S10 財務力學模型與大盤暴跌模擬滑桿（0%～-50%），觸發警戒時能自動算出需補繳現金金額，以及需精確變賣多少張游離態避雷針（00685L）以將維持率拉回安全水位。",
-    "categories": [
-      "risk"
-    ],
-    "useCases": [
-      "使用股票質押、融資或融券放大資金槓桿，需要隨時掌控整戶維持率與斷頭價的台股投資人。",
-      "實踐 DEVTPS 槓桿策略、重視風險控管，需要在黑天鵝極端行情下擁有清晰「去槓桿與救援 SOP」的紀律交易者。"
-    ],
-    "markets": [],
-    "assetClasses": [],
-    "analysisTypes": [],
-    "pricing": "unknown",
-    "requiresLogin": "unknown",
-    "language": [],
-    "mobileSupport": "unknown",
-    "dataSources": [],
-    "updateFrequency": "unknown",
-    "status": "pending-verification",
-    "lastVerifiedAt": "2026-08-04",
-    "verifiedBy": "PRStK Lab A03 baseline migration",
-    "features": [
-      "整戶維持率動態監管：即時整合股票質押、融資做多與融券做空部位，自動計算總擔保品市值、總負債與整體維持率，並透過無印風視覺燈號即時預警展期線（166%）與斷頭追繳線（130%）。",
-      "壓力測試與去槓桿試算：內建 DEVTPS S10 財務力學模型與大盤暴跌模擬滑桿（0%～-50%），觸發警戒時能自動算出需補繳現金金額，以及需精確變賣多少張游離態避雷針（00685L）以將維持率拉回安全水位。"
-    ],
-    "limitations": [
-      "尚未完成逐項服務驗證，使用前請以外部服務最新說明為準。"
-    ],
-    "targetUsers": [
-      "使用股票質押、融資或融券放大資金槓桿，需要隨時掌控整戶維持率與斷頭價的台股投資人。",
-      "實踐 DEVTPS 槓桿策略、重視風險控管，需要在黑天鵝極端行情下擁有清晰「去槓桿與救援 SOP」的紀律交易者。"
-    ],
-    "tags": [
-      "台股",
-      "槓桿",
-      "質押",
-      "維持率",
-      "風控"
-    ],
-    "aliases": [
-      "股票質押",
-      "質押維持率",
-      "融資融券",
-      "斷頭風險"
-    ],
-    "url": "https://hanjhou2000716.github.io/Margin_Copilot/",
     "screenshots": [],
     "relatedTools": [],
     "relatedResearch": [],
@@ -1888,69 +1708,6 @@
     "featured": false
   },
   {
-    "id": "rocketstock-ai",
-    "slug": "rocketstock-ai",
-    "name": "🚀 火箭動能",
-    "brandName": "RocketStock AI",
-    "summary": "以動能演算法監控放量突破與強勢趨勢，協助快速掌握市場資金焦點。",
-    "description": "運用動能演算法即時偵測放量突破與強勢趨勢個股，快速捕捉潛在飆股動向。整合量價異動與資金焦點，自動篩選處於起漲或動能延續階段的強勢標的。",
-    "categories": [
-      "strategy"
-    ],
-    "useCases": [
-      "專注於動能交易、波段突破與強勢股操作的積極型交易者。",
-      "希望第一時間掌握市場主流資金焦點、提高資金運用效率的自主投資人。"
-    ],
-    "markets": [],
-    "assetClasses": [
-      "股票"
-    ],
-    "analysisTypes": [
-      "量化",
-      "技術分析"
-    ],
-    "pricing": "unknown",
-    "requiresLogin": "unknown",
-    "language": [],
-    "mobileSupport": "unknown",
-    "dataSources": [],
-    "updateFrequency": "unknown",
-    "status": "pending-verification",
-    "lastVerifiedAt": "2026-09-01",
-    "verifiedBy": "PRStK Lab catalog submission; service not independently verified",
-    "features": [
-      "運用動能演算法即時偵測放量突破與強勢趨勢個股。",
-      "整合量價異動與資金焦點，自動篩選起漲或動能延續階段的強勢標的。"
-    ],
-    "limitations": [
-      "服務內容、資料更新與登入要求尚待 PRStK Lab 逐項驗證，使用前請以外部服務公告為準。"
-    ],
-    "targetUsers": [
-      "專注於動能交易、波段突破與強勢股操作的積極型交易者。",
-      "希望第一時間掌握市場主流資金焦點、提高資金運用效率的自主投資人。"
-    ],
-    "tags": [
-      "量化",
-      "技術分析",
-      "波段",
-      "選股",
-      "資金流"
-    ],
-    "aliases": [
-      "RocketStock",
-      "RocketStock AI",
-      "火箭動能",
-      "動能選股",
-      "突破選股"
-    ],
-    "url": "https://rocketstock.zeabur.app/",
-    "screenshots": [],
-    "relatedTools": [],
-    "relatedResearch": [],
-    "riskNotice": "外部服務內容可能延遲或變更，不構成投資建議。",
-    "featured": false
-  },
-  {
     "id": "steadygo",
     "slug": "steadygo",
     "name": "⚓ 穩舵智控",
@@ -2147,6 +1904,196 @@
     "relatedTools": [],
     "relatedResearch": [],
     "riskNotice": "歷史模擬僅供研究，未連接券商下單。",
+    "featured": false
+  },
+  {
+    "id": "quants-tw",
+    "slug": "quants-tw",
+    "name": "📊 台股籌碼異動",
+    "brandName": "Quants.tw",
+    "summary": "盤後籌碼異動：查看個股外資買賣、有別於平時的籌碼動向與市場題材。",
+    "description": "盤後籌碼異動：查看個股外資買賣、有別於平時的籌碼動向與市場題材。 多角度篩選：從法人動向、券商進出與個股訊號交叉查找值得追蹤的標的。",
+    "categories": [
+      "strategy"
+    ],
+    "useCases": [
+      "想在收盤後快速篩查台股異動的投資人。",
+      "以法人與籌碼資料輔助個股研究的使用者。"
+    ],
+    "markets": [
+      "台灣"
+    ],
+    "assetClasses": [
+      "股票"
+    ],
+    "analysisTypes": [
+      "籌碼分析",
+      "量化篩選"
+    ],
+    "pricing": "unknown",
+    "requiresLogin": "unknown",
+    "language": [
+      "繁體中文"
+    ],
+    "mobileSupport": "unknown",
+    "dataSources": [
+      "臺灣證券交易所",
+      "證券櫃檯買賣中心"
+    ],
+    "updateFrequency": "daily",
+    "status": "pending-verification",
+    "lastVerifiedAt": "2026-12-22",
+    "verifiedBy": "PRStK Lab 外站首頁查核",
+    "features": [
+      "盤後籌碼異動：查看個股外資買賣、有別於平時的籌碼動向與市場題材。",
+      "多角度篩選：從法人動向、券商進出與個股訊號交叉查找值得追蹤的標的。"
+    ],
+    "limitations": [
+      "部分訊號與詳細資料需依網站權限查看；籌碼異動不等於買賣建議。"
+    ],
+    "targetUsers": [
+      "想在收盤後快速篩查台股異動的投資人。",
+      "以法人與籌碼資料輔助個股研究的使用者。"
+    ],
+    "tags": [
+      "台股",
+      "籌碼",
+      "法人",
+      "選股"
+    ],
+    "aliases": [
+      "Quants.tw",
+      "籌碼異動",
+      "盤後籌碼",
+      "法人異動"
+    ],
+    "url": "https://quants.tw/",
+    "screenshots": [],
+    "relatedTools": [],
+    "relatedResearch": [],
+    "riskNotice": "外部服務內容可能延遲或變更，不構成投資建議。",
+    "featured": false
+  },
+  {
+    "id": "pod-summarist",
+    "slug": "pod-summarist",
+    "name": "🎧 Podcast 重點摘要",
+    "brandName": "Pod Summarist",
+    "summary": "AI 節目摘要：先讀重點，再決定要不要回聽完整 Podcast。",
+    "description": "AI 節目摘要：先讀重點，再決定要不要回聽完整 Podcast。 按節目瀏覽：從已收錄的節目找最近更新，快速補上錯過的討論。",
+    "categories": [
+      "research"
+    ],
+    "useCases": [
+      "通勤時間有限、想先掃讀節目重點的聽眾。",
+      "要追蹤多個節目、又想回原始音檔核對的讀者。"
+    ],
+    "markets": [],
+    "assetClasses": [],
+    "analysisTypes": [
+      "節目摘要"
+    ],
+    "pricing": "unknown",
+    "requiresLogin": "unknown",
+    "language": [
+      "繁體中文"
+    ],
+    "mobileSupport": "unknown",
+    "dataSources": [],
+    "updateFrequency": "unknown",
+    "status": "pending-verification",
+    "lastVerifiedAt": "2026-12-22",
+    "verifiedBy": "PRStK Lab 外站首頁查核",
+    "features": [
+      "AI 節目摘要：先讀重點，再決定要不要回聽完整 Podcast。",
+      "按節目瀏覽：從已收錄的節目找最近更新，快速補上錯過的討論。"
+    ],
+    "limitations": [
+      "只涵蓋網站已收錄的節目；AI 摘要可能漏掉語境，重要說法請回聽原節目。"
+    ],
+    "targetUsers": [
+      "通勤時間有限、想先掃讀節目重點的聽眾。",
+      "要追蹤多個節目、又想回原始音檔核對的讀者。"
+    ],
+    "tags": [
+      "新聞",
+      "總經"
+    ],
+    "aliases": [
+      "Pod Summarist",
+      "Podcast 摘要",
+      "節目重點",
+      "AI 摘要"
+    ],
+    "url": "https://pod-summarist.rock070.dev/",
+    "screenshots": [],
+    "relatedTools": [],
+    "relatedResearch": [],
+    "riskNotice": "外部服務內容可能延遲或變更，不構成投資建議。",
+    "featured": false
+  },
+  {
+    "id": "kainotes",
+    "slug": "kainotes",
+    "name": "📝 財經與知識筆記",
+    "brandName": "KaiNotes",
+    "summary": "節目與社群焦點：整理精選財經及知識 Podcast，集中瀏覽 X 社群的財經討論。",
+    "description": "節目與社群焦點：整理精選財經及知識 Podcast，集中瀏覽 X 社群的財經討論。 財經週報：把近期市場議題和不同觀點放在一起，適合每週回顧。",
+    "categories": [
+      "research"
+    ],
+    "useCases": [
+      "想一次看節目筆記、社群討論與財經週報的讀者。",
+      "希望把追蹤節目和每週市場回顧集中在同一入口的人。"
+    ],
+    "markets": [],
+    "assetClasses": [],
+    "analysisTypes": [
+      "市場觀點整理",
+      "節目摘要"
+    ],
+    "pricing": "unknown",
+    "requiresLogin": "unknown",
+    "language": [
+      "繁體中文"
+    ],
+    "mobileSupport": "unknown",
+    "dataSources": [
+      "精選 Podcast",
+      "X 社群"
+    ],
+    "updateFrequency": "unknown",
+    "status": "pending-verification",
+    "lastVerifiedAt": "2026-12-22",
+    "verifiedBy": "PRStK Lab 外站首頁查核",
+    "features": [
+      "節目與社群焦點：整理精選財經及知識 Podcast，集中瀏覽 X 社群的財經討論。",
+      "財經週報：把近期市場議題和不同觀點放在一起，適合每週回顧。"
+    ],
+    "limitations": [
+      "整理內容並非即時報價；引用數據或觀點時仍宜回查來源。"
+    ],
+    "targetUsers": [
+      "想一次看節目筆記、社群討論與財經週報的讀者。",
+      "希望把追蹤節目和每週市場回顧集中在同一入口的人。"
+    ],
+    "tags": [
+      "新聞",
+      "總經",
+      "產業研究",
+      "市場情緒"
+    ],
+    "aliases": [
+      "KaiNotes",
+      "財經筆記",
+      "財經週報",
+      "Podcast 筆記"
+    ],
+    "url": "https://kainotes.app/",
+    "screenshots": [],
+    "relatedTools": [],
+    "relatedResearch": [],
+    "riskNotice": "外部服務內容可能延遲或變更，不構成投資建議。",
     "featured": false
   }
 ]
