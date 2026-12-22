@@ -2,7 +2,8 @@ from allocation import mount
 from indices import indices
 from markets import overview,sessions
 """Rebuild both copies only after every strategy and market check succeeds."""
-import json, os
+import json
+from quotes import reconcile,last_session
 from datetime import datetime,timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -27,7 +28,7 @@ def branding(html):
     if 'class="qdLogo"' not in html: raise ValueError('missing QuantDesk wordmark')
     if 'id="qdIcon"' not in html:
         html=html.replace('</title>',f'</title><link id="qdIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{icon}">')
-    return html.replace('V1.8.1</small></header>','V1.8.2</small></header>')
+    return html.replace('V1.8.1</small></header>','V1.8.3</small></header>')
 
 def library(html):
     html=branding(html)
@@ -37,7 +38,7 @@ def library(html):
     if ext not in html:
         if html.count(hook)!=1: raise ValueError('strategy library hook unavailable')
         html=html.replace(hook,hook+ext)
-    return (html.replace('V1.7</small></header>','V1.8.2</small></header>')
+    return (html.replace('V1.7</small></header>','V1.8.3</small></header>')
             .replace('14 組策略比較','策略比較').replace('>14 組策略<','>策略比較<')
             .replace("(a,b)=>(desc?-1:1)*(key?", "(a,b)=>a[key]==null?+(b[key]!=null):b[key]==null?-1:(desc?-1:1)*(key?")
             .replace("parseFloat(b[k])-parseFloat(a[k])","(isNaN(parseFloat(b[k]))?-Infinity:parseFloat(b[k]))-(isNaN(parseFloat(a[k]))?-Infinity:parseFloat(a[k]))"))
@@ -53,22 +54,7 @@ def refresh(p,now):
     if OUT[0].exists():
         prior=json.loads(OUT[0].read_text().split('const data=',1)[1].split(';',1)[0])
         if not set(r[0] for r in prior).issubset(dates):
-            lost=sorted(set(r[0] for r in prior)-set(dates))
-            print('::warning::Missing published dates:',lost[:10])
-            if os.getenv('GITHUB_EVENT_NAME')!='push':
-                raise ValueError('missing previously published date')
-            # Permit UI releases against the intact previous replay only.
-            old=OUT[0].read_text()
-            prefix=old.split('<p>行情回補中，原策略保留',1)[0].split('<style>\n#alloc {',1)[0].split('<style>\n:root{--paper:#f5f5f2;',1)[0]
-            if prefix==old or 'indices=' not in old or not prior:
-                raise ValueError('unknown report layout')
-            idx=json.JSONDecoder().raw_decode(old.rsplit('labels}=m,indices=',1)[1])[0]
-            shell=(ROOT/'quantdesk/app.html').read_text().replace('INDEX17',json.dumps(idx,ensure_ascii=False))
-            html=prefix+'<p>行情回補中，原策略保留 '+prior[-1][0]+' 完整回測。配置研究另列資料日期。</p>'+mount(ROOT)+shell+'</html>'
-            (ROOT/'report.txt').write_text('行情缺日，沿用上次完整回測。')
-            for dest in OUT:
-                dest.write_text(library(html))
-            return
+            raise ValueError('missing previously published date')
     frames,decisions=zip(*(run(p,m) for m in MODES))
     stress=[run(p,m,bps=20)[0] for m in MODES]
     report=brief(p,frames,stress,decisions,now)
@@ -99,4 +85,8 @@ if __name__=='__main__':
     now=datetime.now(ZoneInfo('Asia/Taipei'))
     end=now.date()+timedelta(days=int(now.hour>=15))
     p=yf.download(NAMES,start='2018-01-01',end=str(end),auto_adjust=True,threads=False,progress=False,timeout=30)['Close']
-    refresh(p,now)
+    prior=[]
+    if OUT[0].exists():
+        previous=OUT[0].read_text()
+        prior=json.JSONDecoder().raw_decode(previous.split('const book=',1)[1].split(',market=',1)[1])[0]
+    refresh(reconcile(p[NAMES],prior,last_session(now)),now)

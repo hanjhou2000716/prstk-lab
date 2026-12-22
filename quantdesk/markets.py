@@ -1,4 +1,6 @@
 import json
+from quotes import supplement,last_session
+import pandas as pd
 from datetime import timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -25,7 +27,32 @@ def overview(root,now):
     old=previous.split('const prices15=',1)[1].split(';',1)[0] if 'const prices15=' in previous else ''
     try:
         raw=yf.download(CODES,start=str((now.date()-timedelta(days=1900))),auto_adjust=False,ignore_tz=True,threads=False,progress=False,timeout=25)
-        data=pack(raw,now)
+        target=last_session(now)
+        prior=json.loads(old) if old else []
+        items=[]
+        for i,code in enumerate(CODES):
+            try:
+                us=now.astimezone(ZoneInfo('America/New_York'))
+                until=target if i<4 else pd.Timestamp(us.date()-timedelta(days=int(us.hour<17)))
+                bars={f:supplement(raw[f][code],code,until,f) for f in ('Close','Adj Close')}
+                if prior:
+                    prev=prior[i]
+                    d=pd.Timestamp(prev[0])
+                    if d not in bars['Close'].index and d<=until:
+                        bars['Close'].loc[d]=prev[1]
+                        bars['Adj Close'].loc[d]=prev[4][prev[0]]
+                v=pd.DataFrame(bars).sort_index()
+                if i<4 and v.index[-1]!=target: raise ValueError('missing Taiwan close')
+                if len(v)<260 or not np.isfinite(v.values).all() or v.min().min()<=0: raise ValueError('invalid bars')
+                x=v['Close']
+                item=[str(x.index[-1].date()),float(x.iloc[-1]),float(x.iloc[-1]-x.iloc[-2]),float(x.iloc[-1]/x.iloc[-2]-1),dict(zip(v.index.strftime('%Y-%m-%d'),v['Adj Close'].round(6).tolist()))]
+                if prior and item[0]<prev[0]: raise ValueError('regression')
+                items.append(item)
+            except Exception as exc:
+                if not prior: raise
+                print('::warning::retained symbol',code,str(exc))
+                items.append(prior[i])
+        data=json.dumps(items,separators=(',',':'),allow_nan=False)
         if old and any(a[0]<b[0] for a,b in zip(json.loads(data),json.loads(old))):
             raise ValueError('regression')
         notice=''

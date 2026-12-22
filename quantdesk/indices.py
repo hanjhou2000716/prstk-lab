@@ -1,6 +1,7 @@
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 import json
+from quotes import supplement,last_session
 import yfinance as yf
 import numpy as np
 
@@ -13,6 +14,7 @@ def indices(now):
             local=now if i==0 else now.astimezone(ZoneInfo('America/New_York'))
             cutoff=local.date()-timedelta(days=int(local.hour<(15 if i==0 else 17)))
             v=x[code].dropna().loc[:str(cutoff)]
+            if i==0: v=supplement(v,code,last_session(now),'Close')
             if len(v)<252 or (cutoff-v.index[-1].date()).days>10 or not np.isfinite(v).all() or v.min()<=0:continue
             result.append([['加權指數','那斯達克','費城半導體','標普 500'][i],code,dict(zip(v.index.strftime('%Y-%m-%d'),v.round(3).tolist()))])
         attach_sessions(result)
