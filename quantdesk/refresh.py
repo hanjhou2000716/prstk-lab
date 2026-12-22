@@ -2,7 +2,7 @@ from allocation import mount
 from indices import indices
 from markets import overview,sessions
 """Rebuild both copies only after every strategy and market check succeeds."""
-import json
+import json, os
 from datetime import datetime,timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -28,7 +28,22 @@ def refresh(p,now):
     if OUT[0].exists():
         prior=json.loads(OUT[0].read_text().split('const data=',1)[1].split(';',1)[0])
         if not set(r[0] for r in prior).issubset(dates):
-            raise ValueError('missing previously published date')
+            lost=sorted(set(r[0] for r in prior)-set(dates))
+            print('::warning::Missing published dates:',lost[:10])
+            if os.getenv('GITHUB_EVENT_NAME')!='push':
+                raise ValueError('missing previously published date')
+            # Permit UI releases against the intact previous replay only.
+            old=OUT[0].read_text()
+            prefix=old.split('<style>\n#alloc {',1)[0].split('<style>\n:root{--paper:#f5f5f2;',1)[0]
+            if prefix==old or 'indices=' not in old or not prior:
+                raise ValueError('unknown report layout')
+            idx=json.JSONDecoder().raw_decode(old.rsplit('labels}=m,indices=',1)[1])[0]
+            shell=(ROOT/'quantdesk/app.html').read_text().replace('INDEX17',json.dumps(idx,ensure_ascii=False))
+            html=prefix+'<p>行情回補中，原策略保留 '+prior[-1][0]+' 完整回測。配置研究另列資料日期。</p>'+mount(ROOT)+shell+'</html>'
+            (ROOT/'report.txt').write_text('行情缺日，沿用上次完整回測。')
+            for dest in OUT:
+                dest.write_text(html)
+            return
     frames,decisions=zip(*(run(p,m) for m in MODES))
     stress=[run(p,m,bps=20)[0] for m in MODES]
     report=brief(p,frames,stress,decisions,now)
