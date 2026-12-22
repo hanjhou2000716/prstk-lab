@@ -1,0 +1,227 @@
+<style>
+#alloc {--blue:#244958;--soft:#eef3f1;line-height:1.5}
+#alloc article{padding:20px}#alloc .tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;align-items:center}
+#alloc .tools button,#alloc select,#alloc input{border:1px solid #dce2e1;border-radius:9px;padding:9px;background:white;color:var(--ink);font:inherit;font-size:14px;max-width:100%;min-width:0}
+#alloc button{cursor:pointer}#alloc button[aria-pressed=true],#alloc .mainbtn{background:var(--blue);color:white}
+#alloc .muted,#alloc p{font-size:13px;color:#586b75;margin:8px 0}
+#alloc .metricgrid,#alloc .inputs{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px;margin:12px 0}
+#alloc .metricgrid>div{background:var(--soft);border-radius:10px;padding:10px;color:#56717c;font-size:12px}
+#alloc .metricgrid b{font-size:18px;display:block;color:var(--ink)}
+#alloc label{font-size:13px;display:block}#alloc input,#alloc label select{width:100%;display:block;margin-top:4px}
+#alloc .weights{display:flex;overflow:hidden;border-radius:8px;height:12px;margin-top:12px}
+#alloc .weights div{height:100%}#alloc .tokens{display:flex;gap:5px 10px;flex-wrap:wrap;font-size:13px;margin:9px 0}
+#alloc .tokens span{padding-left:6px;border-left:4px solid}
+#alloc .catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+#alloc .row{background:white;color:inherit;padding:13px;text-align:left;border:1px solid #dde4e4;display:block;border-radius:12px;font-size:14px}
+#alloc .row[aria-pressed=true]{border:2px solid #285765;padding:12px;background:#f4f9f7;color:var(--ink)}
+#alloc .row em{font-style:normal;font-size:11px;color:#875027;background:#fbefe4;border-radius:5px;padding:3px 5px}
+#alloc .line{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+#alloc .track{height:5px;margin-top:9px;display:flex;background:#f2f1ef;border-radius:5px;overflow:hidden}
+#alloc .track i{background:#327a78}
+#alloc svg{display:block;width:100%;height:auto;margin:0;touch-action:pan-y}
+#alloc .warn{background:#fff4df;color:#804713;padding:9px;border-radius:8px;font-size:13px}
+#alloc details{padding:12px;margin:10px 0;font-size:14px}
+#alloc #aFocus,#alloc #aEdit{scroll-margin-top:75px}
+#alloc .mini{font-size:12px;color:#677983}
+#alloc #aInspect{min-height:24px;font-size:13px}#alloc output{display:block;color:#98372b}
+#alloc .full{width:100%}
+@media(max-width:720px){#alloc article{padding:13px}#alloc .catalog{grid-template-columns:1fr}#alloc .inputs,#alloc .metricgrid{grid-template-columns:repeat(2,minmax(0,1fr))}#alloc input{font-size:16px}#alloc .tools button{flex:auto}#sub17{gap:2px}#sub17 a{padding:10px 3px;font-size:13px}#alloc #aFocus,#alloc #aEdit{scroll-margin-top:6px}#alloc .tools select{flex:1}#alloc .tools label{flex:1;min-width:120px}}
+</style>
+<div id="alloc" hidden data-source-rev="SOURCE_SHA">
+<article>
+<small>ALLOCATION LAB　/　PRStK</small>
+<section><h2>資產配置研究室</h2><a href="https://hanjhou2000716.github.io/prstk-taiwan-etf-research/strategies.html" target="_blank" rel="noopener">原站 ↗</a></section>
+<p id="aSource"></p><p>SYNC_NOTICE</p>
+<div class="tools" id="aPeriod"><button>驗證期</button><button>選參期</button><button>全期</button><button>自訂日期</button></div>
+<div class="tools" id="aDates" hidden><label>開始<input id="aStart" type="date"></label><label>結束<input id="aEnd" type="date"></label><button id="aApply">套用</button></div>
+<output id="aDateError"></output><div id="aWindow" class="muted"></div>
+<div class="tools"><button id="aOpen" class="mainbtn">＋ 自訂／混合配置</button><button id="aToList">全部研究 ↓</button></div>
+</article>
+<article id="aFocus">
+<div class="line"><small id="aType"></small><button id="aChange">複製微調</button></div>
+<h2 id="aName"></h2><div class="weights" id="aBand"></div><div class="tokens" id="aLegend"></div>
+<p id="aExplain"></p><div id="aStats" class="metricgrid"></div>
+<div class="tools"><select id="aMode" aria-label="比較指標"><option>累積報酬</option><option>回撤</option></select><select id="aRef" aria-label="對照組合"></select></div>
+<div id="aInspect"></div><svg id="aPlot" tabindex="0" role="img" aria-label="策略與對照績效，左右鍵逐日檢視"></svg>
+<div id="aGap" class="muted"></div><div id="aRisk"></div>
+<details><summary>選參與驗證對照</summary><div id="aSplit"></div></details>
+<button id="aExport">下載逐日淨值與借款 CSV</button>
+</article>
+<article id="aEdit" hidden>
+<small>COMPOSER</small><h2>我的配置</h2>
+<p>先帶入一組研究，或將兩組按比例合併。混合會合併目標權重與借款額，統一採用第一組的利率和調整規則。</p>
+<div class="inputs"><label>配置 A<select id="aA"></select></label><label>配置 B<select id="aB"></select></label><label>A 比重 %<input id="aMix" type="number" value="50" min="0" max="100"></label></div>
+<div class="tools"><button id="aLoad">帶入 A</button><button id="aMerge">合併 A 與 B</button></div>
+<label>研究名稱<input maxlength="36" id="aTitle"></label>
+<div id="aWeights" class="inputs"></div><b id="aCash"></b>
+<div class="inputs"><label>自有本金 NT$<input id="aCapital" type="number" value="1000000" min="1000" max="1000000000"></label>
+<label>再平衡<select id="aRule"><option value="hold">買進持有</option><option value="band">5/25 閾值</option><option value="year">每年</option></select></label>
+<label>質押借款 NT$<input id="aPL" type="number" min="0" value="0"></label>
+<label>質押年利率 %<input type="number" id="aPR" step=".01" min="0" max="30" value="2.88"></label>
+<label>追繳線 %<input id="aCall" type="number" min="100" max="300" value="140"></label>
+<label>信貸 NT$<input id="aLoan" type="number" min="0" value="0"></label>
+<label>信貸年利率 %<input id="aLR" type="number" min="0" max="30" step=".01" value="3.28"></label>
+<label>本息攤還月數<input type="number" id="aTerm" min="1" max="480" value="120"></label></div>
+<p>權重按含借款的總資金分配。質押只認列直接持有的 006208。原站內含借款的四組不得再疊加外部貸款。研究上限為質押不超過自有本金配置之 006208 的 60%，信貸不超過本金兩倍。</p>
+<output id="aError" role="alert"></output>
+<div class="tools"><button class="mainbtn" id="aRun">重算預覽</button><button id="aSave">另存研究</button><button id="aUpdate">更新已存版本</button><button id="aDelete">刪除此版本</button><button id="aClose">收合</button></div>
+<p>儲存於本瀏覽器，不同步至雲端。追繳與借款為歷史情境假設。</p>
+</article>
+<article id="aList">
+<small>STRATEGY COMPARISON</small><h2>研究比較</h2><div class="tools" id="aTabs"><button>原站 12</button><button>優化</button><button>我的</button><button>並列</button></div>
+<select id="aSort" aria-label="排序方式" class="full"><option value="">預設順序</option><option value="cagr">年化報酬由高至低</option><option value="dd">回撤由淺至深</option><option value="sr">夏普由高至低</option><option value="vol">波動由低至高</option></select>
+<p>點選卡片可展開上方比較圖。色條代表年化波動，滿格為 100%。合成與實驗組保留標記，不作選優依據。</p>
+<div class="catalog" id="aRows"></div>
+<details><summary>選優範圍、費用與風險假設</summary>
+<p id="aMethod"></p>
+<p>候選組合由 006208、00685L、00631L、200MA 和現金組成。每檔以 20 個百分點遞增，至少兩個非現金部位，現金最多 40%。借款各取自有資金的 0%、10%、20%。質押候選的 006208 至少 40%，借款不超過本金對應部位的四成。以 5/25 再平衡，排除選參期年化非正、追繳、淨值歸零的候選。借款組另排除加息 2 個百分點後回撤超過 55%、追繳或最低擔保比低於 166% 者。相同配方僅保留一次。</p>
+<p>年化採實際日數，夏普採每日淨報酬、零無風險利率和 252 日年化。Calmar 為年化報酬除以最大回撤絕對值。兩段均重設本金、借款及外層配置，底層原站策略沿用既有淨值狀態。驗證採歷史分段，並非實盤或完全未見資料。</p>
+<p>原站 NAV 原樣按共同交易日重設基期，可能漏掉非共同日的極值。原站價格口徑不保證完整含息。現金無息，外層再平衡採年初或偏離 5 個百分點／相對 25% 任一觸發，次一共同日收盤執行，買賣金額各估 0.10%。初始建倉及期末不另扣費，未計稅、滑價與整張限制。</p>
+<p>質押按日曆日計息併入債務。維持率＝直接持有的 006208 市值／質押本息。觸線後下一共同日全數償還質押，沒有額外注資，停止外層再平衡。信貸按月等額本息，跨月首個共同日先用現金再按比例賣出，賣出扣 0.10%。期末扣除未償本金，信貸當月未到期利息未計。淨值非正按歸零記錄，實際仍可能負債。參數均為研究假設，非券商或銀行條件。</p>
+</details></article></div>
+<script>
+(()=>{
+const qdHistory=HISTORY_JSON;
+ENGINE_JS
+const {dates,N,cut,sim,optimize}=engine(qdHistory),{models,n}=optimize();
+const names=['006208 原型','00685L 正二','00631L 正二','正二 50%＋現金 50%','00685L 200MA','VIX 波動度切換','006208 質押一次','006208 動態質押','質押 00685L 買 006208','質押 00685L 買正二','00685L 上市前代理','00631L 上市前代理'];
+const kinds=['基準','基準','基準','固定 Beta','趨勢','部分實作','部分實作','實驗','實驗','實驗','合成','合成'];
+const base=names.map((name,i)=>({name,kind:kinds[i],w:names.map((_,j)=>+(i===j)*100)}));
+const reasons=['在無借款候選中降低年化波動。','在無借款候選中提高年化報酬。','在無借款候選中提高夏普值。','在質押候選中提高 Calmar。','在信貸候選中提高夏普值。','在質押與信貸並用的候選中提高 Calmar。'];
+const $=s=>document.getElementById('a'+s),pct=x=>Number.isFinite(x)?(x*100).toFixed(2)+'%':'—',num=x=>Number.isFinite(x)?x.toFixed(2):'—',money=x=>Math.round(x).toLocaleString('zh-TW'),storage='qd-alloc-v1',colors=['#225875','#b87337','#388378','#67638c','#51909b','#a3758a','#826449','#54774d','#737d9c','#94483d','#544b40','#6a7866','#ccd5d7'];
+const text=(id,v)=>$(id).textContent=v;
+let saved=[],a=cut,b=N,current=models[0]||base[0],ref=base[0],tab=1,all=[],editing=null,report,compared,chartIndex=0;
+try{saved=JSON.parse(localStorage.getItem(storage)||'[]').filter(c=>Array.isArray(c.w)&&c.w.length===12&&c.w.every(x=>Number.isFinite(x)&&x>=0)&&typeof c.name==='string')}catch{saved=[]}
+function btns(id,idx){[...$(id).children].forEach((el,j)=>el.setAttribute('aria-pressed',j===idx))}
+function options(){all=[...base,...models,...saved];for(const id of ['A','B','Ref']){$(id).replaceChildren(...all.map((c,i)=>new Option(c.name,i)))}$('Ref').value=Math.max(0,all.indexOf(ref));$('B').value=1}
+function windows(){return [[cut,N],[0,cut],[0,N]]}
+function setPeriod(j){
+ $('Dates').hidden=j!==3;btns('Period',j);
+ if(j===3)return;
+ [a,b]=windows()[j];$('Start').value=dates[a];$('End').value=dates[b];text('DateError','');render()
+}
+function metric(k,v){return '<div>'+k+'<b>'+v+'</b></div>'}
+const run=(c,trace=false)=>sim(c,a,b,trace);
+function render(){
+ const c=current,r=report=run(c,true),capital=c.capital||1000000;
+ compared=run(ref,true);chartIndex=b-a;
+ text('Window',dates[a]+' — '+dates[b]+' · '+(b-a+1)+' 個共同交易日');
+ text('Type',c.kind+'　/　'+({hold:'持有',year:'每年',band:'5/25'}[c.rule||'hold']));
+ text('Name',c.name);
+ let w=names.map((_,i)=>c.w[i]||0);w.push(Math.max(0,100-w.reduce((x,y)=>x+y,0)));
+ $('Band').innerHTML=w.map((v,i)=>'<div style="width:'+v+'%;background:'+colors[i]+'"></div>').join('');
+ $('Legend').innerHTML=w.map((v,i)=>v?'<span style="border-color:'+colors[i]+'">'+(names[i]||'現金')+' '+Number(v.toFixed(2))+'%</span>':'').join('');
+ let note=models.includes(c)?reasons[models.indexOf(c)]+' 選參排名 '+c.rank+'。':'';
+ if(w[5])note+='VIX 資料與門檻仍待驗證。';
+ if(w[8]||w[9])note+='00685L 擔保資格未確認，來源有持續追繳標記，不能當作可行的槓桿結果。';
+ if(w[10]||w[11])note+='兩個代理皆為 0050 每日兩倍，這段僅作模型對照，非上市前實績。';
+ if(w.slice(6,10).some(Boolean))note+='內含質押依原站淨值，以下借款統計僅計外加貸款。';
+ if(c.pl||c.loan)note+=' 質押 '+pct(c.pl/100)+'、信貸 '+pct(c.loan/100)+'（占自有本金）。';
+ text('Explain',note);$('Explain').className=w.slice(5,12).some(Boolean)?'warn':'muted';
+ $('Stats').innerHTML=metric('年化報酬',pct(r.cagr))+metric('最大回撤',pct(r.dd))+metric('夏普值',num(r.sr))+metric('年化波動',pct(r.vol))+metric('期末淨值 NT$',money(r.nav*capital))+metric('自有本金 NT$',money(capital));
+ text('Gap','對照 '+ref.name+' · 年化差 '+((r.cagr-compared.cagr)*100).toFixed(2)+' 個百分點 · 外層再平衡 '+r.times+' 次');
+ $('Risk').replaceChildren();
+ if(c.pl||c.loan){
+ const stress=run({...c,lr:(c.lr??3.28)+2,pr:(c.pr??2.88)+2});
+ $('Risk').innerHTML='<div class="warn">外加質押 '+money(c.pl*capital/100)+' 元（'+(c.pr??2.88)+'%） · 信貸 '+money(c.loan*capital/100)+' 元（'+(c.lr??3.28)+'%，'+(c.term||120)+' 期）<br>累計利息 '+money(r.interest*capital)+' 元 · 期末負債 '+money((r.debt+r.credit)*capital)+' 元<br>最低維持率 '+pct(r.min)+' · '+(r.warning?'追繳 '+r.warning+'，'+(r.sold?r.sold+' 償還':'待處理'):'無追繳')+'<br>利率各增加 2 個百分點後，年化 '+pct(stress.cagr)+'、回撤 '+pct(stress.dd)+'，'+(stress.warning?'追繳 '+stress.warning:'無追繳')+'。</div>'
+ }
+ $('Split').innerHTML=windows().slice(0,2).map(([l,h],j)=>{const t=sim(c,l,h);return '<p>'+(j?'選參':'驗證')+' · 年化 '+pct(t.cagr)+' ／ 回撤 '+pct(t.dd)+' ／ 夏普 '+num(t.sr)+'</p>'}).join('');
+ draw();list()
+}
+function draw(){
+ if(!report)return;
+ const el=$('Plot'),w=Math.max(252,el.clientWidth),h=222,k=$('Mode').selectedIndex===0?1:2;
+ const sets=[report,compared].map(r=>r.history.map(row=>row[k]-(k===1?1:0))),hi=Math.max(.001,...sets.flat()),lo=Math.min(0,...sets.flat()),X=i=>49+(w-56)*i/(b-a),Y=v=>12+(hi-v)/(hi-lo)*(h-42);
+ el.setAttribute('viewBox','0 0 '+w+' '+h);
+ el.innerHTML=Array.from({length:5},(_,i)=>{let v=hi-(hi-lo)*i/4;return '<text x="0" y="'+(Y(v)+4)+'" font-size="10" fill="#67737c">'+(100*v).toFixed(0)+'%</text><path stroke="#e3e9e9" d="M49 '+Y(v)+'H'+w+'"/>'}).join('')+sets.map((s,j)=>'<polyline stroke="'+(j?'#c07b37':'#1a6370')+'" stroke-width="1.8" fill="none" points="'+s.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ')+'"/>').join('')+'<path id="aCross" d="M0 8V192" stroke="#8d999a" stroke-dasharray="3 3"/><g font-size="11" fill="#596a74"><text x="49" y="216">'+dates[a]+'</text><text text-anchor="end" x="'+(w-6)+'" y="216">'+dates[b]+'</text></g>';
+ function cursor(i){chartIndex=Math.max(0,Math.min(i,b-a));$('Cross').setAttribute('transform','translate('+X(chartIndex)+' 0)');$('Inspect').innerHTML=dates[a+chartIndex]+'　<b style="color:#1a6370">本組 '+pct(sets[0][chartIndex])+'</b>　<b style="color:#a05d20">對照 '+pct(sets[1][chartIndex])+'</b>'}
+ el.onpointerdown=el.onpointermove=e=>cursor(Math.round((e.clientX-el.getBoundingClientRect().left-49)/(w-56)*(b-a)));
+ el.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();cursor(chartIndex+(e.key==='ArrowRight'?1:-1))}};cursor(chartIndex)
+}
+function list(){
+ btns('Tabs',tab);
+ const items=[base,models,saved,all][tab].map(c=>({c,r:run(c)})),key=$('Sort').value;
+ if(key)items.sort((x,y)=>((y.r[key]??-Infinity)-(x.r[key]??-Infinity))*(key==='vol'?-1:1));
+ $('Rows').replaceChildren();
+ if(!items.length)text('Rows','尚無已存研究，點「自訂／混合配置」建立。');
+ for(const {c,r} of items){
+ const el=document.createElement('button');el.className='row';el.setAttribute('aria-pressed',current===c);
+ el.innerHTML='<div class="line"><b></b><em></em></div><div class="line" style="margin:8px 0"><span>年化 '+pct(r.cagr)+'</span><span>回撤 '+pct(r.dd)+'</span></div><div class="line mini"><span>夏普 '+num(r.sr)+'</span><span>波動 '+pct(r.vol)+'</span></div><div class="track"><i style="width:'+Math.min(100,r.vol*100)+'%"></i></div>';
+ el.querySelector('b').textContent=c.name;el.querySelector('em').textContent=c.kind;
+ el.onclick=()=>{current=c;render();$('Focus').scrollIntoView()};$('Rows').append(el)
+ }
+}
+const weightInputs=names.map((name,i)=>{
+ const label=document.createElement('label');label.textContent=name+' %';
+ const el=document.createElement('input');el.type='number';el.min=0;el.max=100;el.step='.01';el.oninput=cash;label.append(el);$('Weights').append(label);return el
+});
+function cash(){text('Cash','剩餘現金 '+(100-weightInputs.reduce((n,v)=>n+Number(v.value),0)).toFixed(2)+'%')}
+function fill(c){
+ editing=saved.includes(c)?c:null;$('Update').hidden=$('Delete').hidden=!editing;
+ $('Title').value=editing?c.name:'自訂 '+c.name;
+ const cap=c.capital||1000000;
+ for(let [k,v] of Object.entries({Capital:cap,PL:Math.round((c.pl||0)*cap/100),Loan:Math.round((c.loan||0)*cap/100),PR:c.pr??2.88,LR:c.lr??3.28,Call:c.call??140,Term:c.term??120,Rule:c.rule||'hold'}))$(k).value=v;
+ weightInputs.forEach((el,i)=>el.value=+(c.w[i]||0).toFixed(2));
+ cash();text('Error','')
+}
+function openEdit(){
+ $('Edit').hidden=false;$('A').value=Math.max(0,all.indexOf(current));fill(current);$('Edit').scrollIntoView()
+}
+function numIn(id,min,max){
+ const el=$(id),x=Number(el.value);
+ if(el.value===''||!Number.isFinite(x)||x<min||x>max)throw Error('請檢查 '+el.parentElement.firstChild.textContent+'，允許 '+min+' 至 '+max);
+ return x
+}
+function draft(){
+ let capital=numIn('Capital',1000,1e9),pl=100*numIn('PL',0,capital)/capital,loan=100*numIn('Loan',0,capital*2)/capital;
+ const w=weightInputs.map(el=>Number(el.value));
+ if(w.some(x=>x<0||!Number.isFinite(x))||w.reduce((s,x)=>s+x,0)>100.000001)throw Error('權重必須非負且合計不超過 100%。');
+ if(pl>w[0]*.60+1e-9)throw Error('質押超過直接配置之 006208 可借上限。');
+ if((pl||loan)&&w.slice(6,10).some(Boolean))throw Error('已有內含質押策略，請移除額外借款。');
+ const call=numIn('Call',100,300),term=numIn('Term',1,480);
+ if(!Number.isInteger(term))throw Error('信貸期數須為整數。');
+ if(pl&&w[0]*(1+(pl+loan)/100)/pl*100<=call)throw Error('初始擔保比已達追繳線，請降低借款。');
+ return {name:$('Title').value.trim()||'自訂研究',kind:'我的',capital,pl,loan,pr:numIn('PR',0,30),lr:numIn('LR',0,30),term,call,rule:$('Rule').value,w}
+}
+function save(action){
+ try{
+ let c=action==='delete'?base[0]:draft();
+ if(action!=='preview'){
+ const next=saved.slice();
+ if(action==='new')next.push(c);
+ else if(editing&&next.includes(editing)){if(action==='delete')next.splice(next.indexOf(editing),1);else next[next.indexOf(editing)]=c}
+ else throw Error('先載入已儲存的配置。');
+ localStorage.setItem(storage,JSON.stringify(next));saved=next;if(![...base,...models,...saved].includes(ref))ref=base[0];options();tab=2;fill(c)
+ }else c.kind='預覽';
+ current=c;text('Error','');render();$('Focus').scrollIntoView()
+ }catch(err){text('Error',err.message)}
+}
+$('Save').onclick=()=>save('new');$('Update').onclick=()=>save('update');$('Delete').onclick=()=>{if(confirm('刪除這組本機研究？'))save('delete')};
+$('Run').onclick=()=>save('preview');$('Close').onclick=()=>$('Edit').hidden=true;
+$('Change').onclick=$('Open').onclick=openEdit;$('Load').onclick=()=>fill(all[+$('A').value]);
+$('Merge').onclick=()=>{
+ try{const x=all[+$('A').value],y=all[+$('B').value],t=numIn('Mix',0,100)/100,blend=(v,u)=>(v||0)*t+(u||0)*(1-t);
+ fill({...x,name:'混合配置',w:names.map((_,j)=>Math.floor((blend(x.w[j],y.w[j])+1e-8)*100)/100),pl:blend(x.pl,y.pl),loan:blend(x.loan,y.loan)})
+ }catch(e){text('Error',e.message)}
+};
+$('ToList').onclick=()=>$('List').scrollIntoView();
+$('Mode').onchange=draw;$('Ref').onchange=()=>{ref=all[+$('Ref').value];render()};
+$('Sort').onchange=list;
+[...$('Tabs').children].forEach((el,j)=>el.onclick=()=>{tab=j;list()});
+[...$('Period').children].forEach((el,j)=>el.onclick=()=>setPeriod(j));
+$('Apply').onclick=()=>{
+ const l=dates.findIndex(d=>d>=$('Start').value),h=dates.findLastIndex(d=>d<=$('End').value);
+ if(!$('Start').value||!$('End').value||l<0||h-l<21){text('DateError','請選擇至少 22 個共同交易日。');return}
+ text('DateError','');a=l;b=h;render()
+};
+$('Export').onclick=()=>{
+ const link=document.createElement('a');link.download='QuantDesk-'+dates[a]+'-'+dates[b]+'.csv';
+ link.href=URL.createObjectURL(new Blob(['\ufeff日期,淨值,回撤,外加質押本息,外加信貸餘額,累計外加利息,累計外層費用,對照淨值（各金額以初始本金為1）\r\n'+report.history.map((row,i)=>[...row,compared.history[i][1]].join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+};
+for(const el of [$('Start'),$('End')]){el.min=dates[0];el.max=dates[N]}
+text('Source',dates[0]+' 至 '+dates[N]+' · '+dates.length+' 個共同交易日。原站 12 組與 '+models.length+' 組優化研究採同一期間比較。');
+text('Method','共搜尋 '+n+' 組。使用 '+dates[0]+' 至 '+dates[cut]+' 選參，從該日收盤起計算 2024 年以後的驗證報酬。原站每日淨值按日期交集對齊。');
+$('Tabs').children[1].textContent='優化 '+models.length;
+options();setPeriod(0);new ResizeObserver(()=>{if($('Plot').clientWidth)draw()}).observe($('Plot'));
+})();
+</script>

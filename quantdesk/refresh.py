@@ -1,3 +1,4 @@
+from allocation import mount
 from indices import indices
 from markets import overview,sessions
 """Rebuild both copies only after every strategy and market check succeeds."""
@@ -47,7 +48,7 @@ def refresh(p,now):
     html=html.replace('BENCH_BLOCK',block).replace('OVERVIEW_BLOCK',overview(ROOT,now))
     html=html.replace('MOBILE16',(ROOT/'quantdesk/mobile.html').read_text().replace('SESSIONS16',sessions(now)))
     shell=(ROOT/'quantdesk/app.html').read_text().replace('INDEX17',indices(now))
-    html=html.rsplit('</html>',1)[0]+shell+'</html>'
+    html=html.rsplit('</html>',1)[0]+mount(ROOT)+shell+'</html>'
     (ROOT/'report.txt').write_text(note)
     for dest in OUT:
         dest.parent.mkdir(exist_ok=True,parents=True)
