@@ -17,14 +17,27 @@ ROOT=Path(__file__).resolve().parents[1]
 NAMES=['006208.TW','00685L.TW','00679B.TWO']
 OUT=[ROOT/d/'quantdesk/index.html' for d in ['public','docs']]
 
+def branding(html):
+    import base64
+    root=ROOT/'quantdesk'
+    mark=(root/'wordmark.svg').read_text().replace('<svg ', '<svg class="qdLogo" ')
+    icon=base64.b64encode((root/'q.svg').read_bytes()).decode()
+    if 'class="qdLogo"' not in html:
+        html=html.replace('<span></span>QuantDesk</a>', '<span></span>'+mark+'</a>')
+    if 'class="qdLogo"' not in html: raise ValueError('missing QuantDesk wordmark')
+    if 'id="qdIcon"' not in html:
+        html=html.replace('</title>',f'</title><link id="qdIcon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,{icon}">')
+    return html.replace('V1.8.1</small></header>','V1.8.2</small></header>')
+
 def library(html):
+    html=branding(html)
     # Cached reports retain the legacy strategy script on incomplete quote days.
     hook="let key=0,desc=false;"
     ext="window.qdBook={book,market,render};"
     if ext not in html:
         if html.count(hook)!=1: raise ValueError('strategy library hook unavailable')
         html=html.replace(hook,hook+ext)
-    return (html.replace('V1.7</small></header>','V1.8.1</small></header>')
+    return (html.replace('V1.7</small></header>','V1.8.2</small></header>')
             .replace('14 組策略比較','策略比較').replace('>14 組策略<','>策略比較<')
             .replace("(a,b)=>(desc?-1:1)*(key?", "(a,b)=>a[key]==null?+(b[key]!=null):b[key]==null?-1:(desc?-1:1)*(key?")
             .replace("parseFloat(b[k])-parseFloat(a[k])","(isNaN(parseFloat(b[k]))?-Infinity:parseFloat(b[k]))-(isNaN(parseFloat(a[k]))?-Infinity:parseFloat(a[k]))"))
