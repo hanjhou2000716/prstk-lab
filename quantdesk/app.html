@@ -100,7 +100,7 @@ button.quote17{font-size:14px;grid-template-columns:1.12fr .72fr .9fr .87fr;gap:
 </div>
 <dialog id="detail17" aria-labelledby="name17"><section><h2 id="name17"></h2><button id="close17" aria-label="關閉">×</button></section>
 <div id="price17"></div><svg id="stock17" tabindex="0" role="img" aria-label="個股還原走勢"></svg><section id="ranges17"></section><div id="facts17" class="facts17"></div><p class="sub17">走勢與區間統計採原幣還原收盤價。</p><section><button id="save17"></button><button id="next17">下一檔 →</button></section><p><button class="cta17" id="go17">加入走勢比較</button></p></dialog>
-<div id="sub17"><a href="#alloc">配置</a><a href="#library14">策略</a><a href="#backtest">回測</a><a href="#agents">模型</a><a href="#review14">風控</a></div>
+<div id="sub17"><a href="#library14">策略</a><a href="#alloc">配置</a><a href="#backtest">回測</a><a href="#agents">模型</a><a href="#review14">風控</a></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),one=s=>document.querySelector(s),m=window.market17,{prices15:p,names,labels}=m,indices=INDEX17;
@@ -108,7 +108,7 @@ const pc=n=>(n>0?'+':'')+(100*n).toFixed(2)+'%',tone=n=>n>0?'up15':n<0?'dn15':''
 const market=$('market15'),hero=$('home17'),sub=$('sub17'),dlg=$('detail17'),dock=$('dock16'),chart=$('range').closest('article'),perf=$('performanceRows').closest('article'),notes=perf.nextElementSibling,stamp=market.nextElementSibling.nextElementSibling;
 stamp.id='stamp17';market.before(dock,hero,sub);
 const warnings=market.querySelector('aside');if(warnings)hero.prepend(warnings);
-const sectionNames=['top','watch','compare15','alloc','paper14'],nav=['總覽','自選','比較','研究','帳戶'];
+const sectionNames=['top','watch','compare15','library14','paper14'],nav=['總覽','自選','比較','研究','帳戶'];
 const icons=['M3 10L12 3L21 10V21H15V14H9V21H3Z','M12 3L15 9L22 10L17 15L18 22L12 19L6 22L7 15L2 10L9 9Z','M3 3V21H21M6 15L10 10L14 13L21 5','M4 4H20V20H4ZM8 15V11M12 15V7M16 15V9','M3 6H21V20H3ZM3 6L16 2V6M21 11H14V15H21'];
 dock.innerHTML=nav.map((n,i)=>'<a href="#'+sectionNames[i]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[i]+'"/></svg>'+n+'</a>').join('');
 for(const [i,title] of ['台股','美股'].entries()){
@@ -203,7 +203,7 @@ function choose(){
  [...pick.children].forEach((el,i)=>el.setAttribute('aria-pressed',selected.includes(i)))
 }
 $('pair15').addEventListener('change',()=>{selected=$('pair15').value.split(',').map(Number);choose()});
-const research=['alloc','library14','backtest','agents','review14'],review=one('.review');
+const research=['library14','alloc','backtest','agents','review14'],review=one('.review');
 $('paper14').querySelector('h2').after($('account14'));
 $('agents').querySelector('details').open=false;
 function route(){

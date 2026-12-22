@@ -17,6 +17,18 @@ ROOT=Path(__file__).resolve().parents[1]
 NAMES=['006208.TW','00685L.TW','00679B.TWO']
 OUT=[ROOT/d/'quantdesk/index.html' for d in ['public','docs']]
 
+def library(html):
+    # Cached reports retain the legacy strategy script on incomplete quote days.
+    hook="let key=0,desc=false;"
+    ext="window.qdBook={book,market,render};"
+    if ext not in html:
+        if html.count(hook)!=1: raise ValueError('strategy library hook unavailable')
+        html=html.replace(hook,hook+ext)
+    return (html.replace('V1.7</small></header>','V1.8.1</small></header>')
+            .replace('14 組策略比較','策略比較').replace('>14 組策略<','>策略比較<')
+            .replace("(a,b)=>(desc?-1:1)*(key?", "(a,b)=>a[key]==null?+(b[key]!=null):b[key]==null?-1:(desc?-1:1)*(key?")
+            .replace("parseFloat(b[k])-parseFloat(a[k])","(isNaN(parseFloat(b[k]))?-Infinity:parseFloat(b[k]))-(isNaN(parseFloat(a[k]))?-Infinity:parseFloat(a[k]))"))
+
 def refresh(p,now):
     p=validate(p[NAMES].astype(float))
     last=p.index[-1].date()
@@ -34,7 +46,7 @@ def refresh(p,now):
                 raise ValueError('missing previously published date')
             # Permit UI releases against the intact previous replay only.
             old=OUT[0].read_text()
-            prefix=old.split('<style>\n#alloc {',1)[0].split('<style>\n:root{--paper:#f5f5f2;',1)[0]
+            prefix=old.split('<p>行情回補中，原策略保留',1)[0].split('<style>\n#alloc {',1)[0].split('<style>\n:root{--paper:#f5f5f2;',1)[0]
             if prefix==old or 'indices=' not in old or not prior:
                 raise ValueError('unknown report layout')
             idx=json.JSONDecoder().raw_decode(old.rsplit('labels}=m,indices=',1)[1])[0]
@@ -42,7 +54,7 @@ def refresh(p,now):
             html=prefix+'<p>行情回補中，原策略保留 '+prior[-1][0]+' 完整回測。配置研究另列資料日期。</p>'+mount(ROOT)+shell+'</html>'
             (ROOT/'report.txt').write_text('行情缺日，沿用上次完整回測。')
             for dest in OUT:
-                dest.write_text(html)
+                dest.write_text(library(html))
             return
     frames,decisions=zip(*(run(p,m) for m in MODES))
     stress=[run(p,m,bps=20)[0] for m in MODES]
@@ -67,7 +79,7 @@ def refresh(p,now):
     (ROOT/'report.txt').write_text(note)
     for dest in OUT:
         dest.parent.mkdir(exist_ok=True,parents=True)
-        dest.write_text(html)
+        dest.write_text(library(html))
     print(last,len(rows),rows[-1],status)
 
 if __name__=='__main__':

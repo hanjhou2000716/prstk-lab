@@ -1,4 +1,11 @@
 <style>
+#qdGroups{display:flex;gap:5px;margin-top:12px;flex-wrap:wrap}
+#qdGroups button{flex:auto;white-space:nowrap;padding:10px 5px;font-size:13px;border-radius:10px;background:#eef2f1;color:#36535f}
+#qdGroups button[aria-pressed=true]{background:#234754;color:white}
+#library14>p{font-size:13px;color:#56707b}
+#library14>p a{display:inline-block;color:#006759;font-weight:bold}
+@media(max-width:380px){#qdGroups{display:grid;grid-template-columns:1fr 1fr}#library14 h2{font-size:17px}}
+
 #alloc {--blue:#244958;--soft:#eef3f1;line-height:1.5}
 #alloc article{padding:20px}#alloc .tools{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;align-items:center}
 #alloc .tools button,#alloc select,#alloc input{border:1px solid #dce2e1;border-radius:9px;padding:9px;background:white;color:var(--ink);font:inherit;font-size:14px;max-width:100%;min-width:0}
@@ -222,6 +229,40 @@ for(const el of [$('Start'),$('End')]){el.min=dates[0];el.max=dates[N]}
 text('Source',dates[0]+' 至 '+dates[N]+' · '+dates.length+' 個共同交易日。原站 12 組與 '+models.length+' 組優化研究採同一期間比較。');
 text('Method','共搜尋 '+n+' 組。使用 '+dates[0]+' 至 '+dates[cut]+' 選參，從該日收盤起計算 2024 年以後的驗證報酬。原站每日淨值按日期交集對齊。');
 $('Tabs').children[1].textContent='優化 '+models.length;
+function catalog(){
+ const {book,market,render:refresh}=window.qdBook;
+ const legacy=book.slice(),lib=document.querySelector('#library14');
+ const start=dates.findIndex(d=>d>=market[0][0]),end=dates.findLastIndex(d=>d<=market.at(-1)[0]);
+ const extra=[...base,...models];
+ const extended=extra.map((c,i)=>{
+  const r=sim(c,start,end,true),v=r.history.map(row=>row[1]);
+  const rolls=[252,756,1260].map(k=>{
+   if(v.length<=k)return null;
+   const z=v.slice(k).map((x,j)=>(x/v[j])**(252/k)-1).sort((x,y)=>x-y),m=z.length>>1;
+   return [z[0],(z[m]+z[(z.length-1)>>1])/2,z.filter(x=>x>0).length/z.length]
+  });
+  const flag=i===8||i===9?' ⚠追繳':i===10||i===11?' · 代理':'';
+  return [(i<base.length?'ETF · ':'優化 · ')+c.name+flag,r.nav-1,r.dd,r.sr??0,null,rolls]
+ });
+ const groups=[[...legacy,...extended],legacy,extended.slice(0,base.length),extended.slice(base.length)];
+ const box=document.createElement('div');box.id='qdGroups';
+ const info=lib.querySelector('p');
+ info.before(box);
+ info.textContent='原策略 '+market[0][0]+' 至 '+market.at(-1)[0]+'，新增配置 '+dates[start]+' 至 '+dates[end]+'。交易日與成本口徑有差異。優化含選參期，DSR 僅列原策略。';
+ const link=document.createElement('a');link.href='#alloc';link.textContent='查看驗證期與自訂配置 →';info.append(' ',link);
+ groups.forEach((rows,i)=>{
+  const button=document.createElement('button');
+  button.textContent=['全部','原策略','ETF','優化'][i]+' '+rows.length;
+  button.onclick=()=>{
+   for(const el of box.children)el.setAttribute('aria-pressed',String(el===button));
+   lib.querySelector('h2').textContent=rows.length+' 組策略比較';
+   book.splice(0,book.length,...rows);refresh()
+  };
+  box.append(button)
+ });
+ box.firstChild.click();
+}
+catalog();
 options();setPeriod(0);new ResizeObserver(()=>{if($('Plot').clientWidth)draw()}).observe($('Plot'));
 })();
 </script>
