@@ -441,6 +441,7 @@ fill({...base,title:'原型質押買加權正二'})
 update()
 const lab=$('replay21')
 css.textContent+=`
+#replay21 [data-act=clear]{margin-left:auto;flex:none}
 #replay21 .picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));max-height:295px;overflow:auto;gap:6px;padding:5px 0}
 #replay21 .picker label{display:flex;gap:9px;align-items:center;padding:10px;border:1px solid #e0e8e7;border-radius:12px;cursor:pointer;min-height:64px}
 #replay21 .picker label:has(:checked){border-color:#407b72;background:#edf6f3}
@@ -459,11 +460,10 @@ css.textContent+=`
 #replay21 tr>:first-child{position:sticky;left:0;text-align:left;max-width:190px;white-space:normal;background:#fff;overflow-wrap:anywhere;z-index:1}
 #replay21 .primary:disabled{opacity:.55}
 `
-lab.innerHTML='<div class="panel"><div class="micro">RESEARCH　/　BACKTEST</div><div class="flex spread"><h2>策略回測</h2><b id="size21"></b></div><div class="grid2"><label>搜尋策略或代碼<input id="q21" type="search" placeholder="00685L、質押"></label><label>分類<select id="cat21"></select></label></div><div class="flex spread"><span id="found21" class="fine"></span>'+btn('清除','clear')+btn('舊版五組','classic')+'</div><div class="picker" id="pick21"></div><div class="selection flex" id="chips21"></div><p id="note21" role="status"></p><div class="strip" id="period21"></div><div class="grid2" id="custom21" hidden><label>起始日<input id="start21" type="date" min="1998-01-01" max="'+today+'"></label><label>結束日<input id="end21" type="date" max="'+today+'"></label></div><div class="error" role="alert" id="error21"></div></div><div id="plot21"></div>'
-const classic=['l0','l1','l2','l3','equal']
+lab.innerHTML='<div class="panel"><div class="micro">RESEARCH　/　BACKTEST</div><div class="flex spread"><h2>策略回測</h2><b id="size21"></b></div><div class="grid2"><label>搜尋策略或代碼<input id="q21" type="search" placeholder="00685L、質押"></label><label>分類<select id="cat21"></select></label></div><div class="flex spread"><span id="found21" class="fine"></span>'+btn('清除','clear')+'</div><div class="picker" id="pick21"></div><div class="selection flex" id="chips21"></div><p id="note21" role="status"></p><div class="strip" id="period21"></div><div class="grid2" id="custom21" hidden><label>起始日<input id="start21" type="date" min="1998-01-01" max="'+today+'"></label><label>結束日<input id="end21" type="date" max="'+today+'"></label></div><div class="error" role="alert" id="error21"></div></div><div id="plot21"></div>'
 let pool=[],chosen=new Set(['p0','e0','p12']),span='3',mode21='nav',report21=null
 $('start21').value=dateBack(3);$('end21').value=today
-const filters=[...tags,'等權基準','舊版五組','台股','美股','跨市場']
+const filters=[...tags,'等權基準','台股','美股','跨市場']
 $('cat21').innerHTML=opts(filters.map((t,i)=>[i,t]))
 function loadPool(){
  pool=[...items,{id:'equal',title:'等權買進持有',sub:'006208 · 00685L · 00679B',cat:9,mkt:'台股',path:equal21},...src.saved().map((model,i)=>({id:'local'+i,model,title:model.name,sub:'配置 · 自訂研究',cat:6,mkt:'台股'}))]
@@ -474,7 +474,7 @@ function loadPool(){
 function selected21(){return [...chosen].map(k=>pool.find(x=>x.id===k)).filter(Boolean)}
 function refreshPicker(){
  const q=$('q21').value.trim().toLowerCase(),i=+$('cat21').value
- const view=pool.filter(x=>(i===0||i===7&&stars.has(x.id)||i===8&&x.scenario||i===10&&classic.includes(x.id)||i>=11&&x.mkt===filters[i]||x.cat===i)&&[x.title,x.sub,x.mkt,tags[x.cat]].join(' ').toLowerCase().includes(q))
+ const view=pool.filter(x=>(i===0||i===7&&stars.has(x.id)||i===8&&x.scenario||i>=10&&x.mkt===filters[i]||x.cat===i)&&[x.title,x.sub,x.mkt,tags[x.cat]].join(' ').toLowerCase().includes(q))
  $('found21').textContent='符合 '+view.length+' 組 · 已選 '+chosen.size+' / 6'
  $('pick21').innerHTML=view.map(x=>'<label><input type="checkbox" value="'+esc(x.id)+'" '+(chosen.has(x.id)?'checked':'')+'><span><b>'+esc(x.title)+'</b><small>'+esc((x.scenario?'情境試算 · ':x.synthetic?'合成 · ':'')+x.sub)+'</small></span></label>').join('')||'<p>查無符合的策略，請調整分類或搜尋字詞。</p>'
  $('chips21').innerHTML=selected21().map((x,i)=>'<button data-act="drop" data-key="'+esc(x.id)+'" style="border-left:4px solid '+colors[i]+'">'+esc(x.title)+' ×</button>').join('')
@@ -549,7 +549,6 @@ lab.onclick=e=>{
  const {act,key}=b.dataset
  if(act==='edit21'){const x=getItem(key);fill({...x.c,title:x.title});fld('eligible').closest('details').open=true;location.hash='studio';return}
  if(act==='clear')chosen.clear()
- if(act==='classic'){span='全期';chosen=new Set(classic);$('cat21').value='10';$('q21').value=''}
  if(act==='drop')chosen.delete(key)
  if(act==='span')span=periods[+key]
  if(act==='type')mode21=+key?'dd':'nav'
