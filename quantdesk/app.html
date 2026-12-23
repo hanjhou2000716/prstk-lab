@@ -106,7 +106,7 @@ header .brand15 svg.qdLogo{display:block;width:6.5em;height:1.25em;margin:0 -.10
 </div>
 <dialog id="detail17" aria-labelledby="name17"><section><h2 id="name17"></h2><button id="close17" aria-label="關閉">×</button></section>
 <div id="price17"></div><svg id="stock17" tabindex="0" role="img" aria-label="個股還原走勢"></svg><section id="ranges17"></section><div id="facts17" class="facts17"></div><p class="sub17">走勢與區間統計採原幣還原收盤價。</p><section><button id="save17"></button><button id="next17">下一檔 →</button></section><p><button class="cta17" id="go17">加入走勢比較</button></p></dialog>
-<div id="studio" hidden></div><div id="sub17"><a href="#library14">策略</a><a href="#studio">工作室</a><a href="#alloc">配置</a><a href="#backtest">回測</a><a href="#agents">模型</a><a href="#review14">風控</a></div>
+<div id="replay21" class="v2" hidden></div><div id="studio" hidden></div><div id="sub17"><a href="#library14">策略</a><a href="#studio">工作室</a><a href="#alloc">配置</a><a href="#backtest">回測</a><a href="#agents">模型</a><a href="#review14">風控</a></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),one=s=>document.querySelector(s),m=window.market17,{prices15:p,names,labels}=m,indices=INDEX17;
@@ -220,14 +220,17 @@ function route(){
  [...sub.children].forEach((el,i)=>research[i]===view?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
  hero.hidden=tab>1;$('grid17').hidden=tab!==0;market.hidden=tab!==2;sub.hidden=tab!==3;stamp.hidden=tab<3;
  for(const id of ['agents','library14','paper14','alloc','studio'])$(id).hidden=view!==id;
- review.hidden=view!=='review14';for(const el of [chart,perf,notes])el.hidden=view!=='backtest';
+ review.hidden=view!=='review14';const full=$('replay21')
+ full.hidden=view!=='backtest'||!full.dataset.ready
+ for(const el of [chart,perf,notes])el.hidden=view!=='backtest'||!!full.dataset.ready
+ if(view==='backtest'&&full.dataset.ready)full.dispatchEvent(new Event('refreshList'));
  if(tab<=1){list();if(tab===0)showIndex()}
  if(tab===2){choose();const match=[...$('pair15').options].find(o=>o.value===selected.join(','));m.select(selected);if(match)$('pair15').value=match.value}
  if(view==='backtest')window.dispatchEvent(new Event('resize'));
  scrollTo({top:0,behavior:'instant'})
 }
 for(const el of [dock,sub])el.onclick=e=>{const a=e.target.closest('a');if(a){e.preventDefault();history.pushState(null,'',a.hash);route()}};
-addEventListener('popstate',route);addEventListener('hashchange',route);
+addEventListener('researchReady',()=>{if(location.hash==='#backtest')route()});addEventListener('popstate',route);addEventListener('hashchange',route);
 addEventListener('resize',()=>{if(view==='top')showIndex();if(dlg.open)openStock(stock)});
 route();
 })();

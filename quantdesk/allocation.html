@@ -69,13 +69,13 @@
 <label>信貸 NT$<input id="aLoan" type="number" min="0" value="0"></label>
 <label>信貸年利率 %<input id="aLR" type="number" min="0" max="30" step=".01" value="3.28"></label>
 <label>本息攤還月數<input type="number" id="aTerm" min="1" max="480" value="120"></label></div>
-<p>權重按含借款的總資金分配。質押只認列直接持有的 006208。原站內含借款的四組不得再疊加外部貸款。研究上限為質押不超過自有本金配置之 006208 的 60%，信貸不超過本金兩倍。</p>
+<p>權重按含借款的總資金分配。質押只認列直接持有的 006208。原站內含借款的兩組不得再疊加外部貸款。研究上限為質押不超過自有本金配置之 006208 的 60%，信貸不超過本金兩倍。</p>
 <output id="aError" role="alert"></output>
 <div class="tools"><button class="mainbtn" id="aRun">重算預覽</button><button id="aSave">另存研究</button><button id="aUpdate">更新已存版本</button><button id="aDelete">刪除此版本</button><button id="aClose">收合</button></div>
 <p>儲存於本瀏覽器，不同步至雲端。追繳與借款為歷史情境假設。</p>
 </article>
 <article id="aList">
-<small>STRATEGY COMPARISON</small><h2>研究比較</h2><div class="tools" id="aTabs"><button>原站 12</button><button>優化</button><button>我的</button><button>並列</button></div>
+<small>STRATEGY COMPARISON</small><h2>研究比較</h2><div class="tools" id="aTabs"><button>原站 10</button><button>優化</button><button>我的</button><button>並列</button></div>
 <select id="aSort" aria-label="排序方式" class="full"><option value="">預設順序</option><option value="cagr">年化報酬由高至低</option><option value="dd">回撤由淺至深</option><option value="sr">夏普由高至低</option><option value="vol">波動由低至高</option></select>
 <p>點選卡片可展開上方比較圖。色條代表年化波動，滿格為 100%。合成與實驗組保留標記，不作選優依據。</p>
 <div class="catalog" id="aRows"></div>
@@ -100,7 +100,8 @@ const text=(id,v)=>$(id).textContent=v;
 let saved=[],a=cut,b=N,current=models[0]||base[0],ref=base[0],tab=1,all=[],editing=null,report,compared,chartIndex=0;
 try{saved=JSON.parse(localStorage.getItem(storage)||'[]').filter(c=>Array.isArray(c.w)&&c.w.length===12&&c.w.every(x=>Number.isFinite(x)&&x>=0)&&typeof c.name==='string')}catch{saved=[]}
 function btns(id,idx){[...$(id).children].forEach((el,j)=>el.setAttribute('aria-pressed',j===idx))}
-function options(){all=[...base,...models,...saved];for(const id of ['A','B','Ref']){$(id).replaceChildren(...all.map((c,i)=>new Option(c.name,i)))}$('Ref').value=Math.max(0,all.indexOf(ref));$('B').value=1}
+const supported=c=>!c.w[8]&&!c.w[9],safeBase=base.filter(supported)
+function options(){all=[...safeBase,...models,...saved.filter(supported)];for(const id of ['A','B','Ref']){$(id).replaceChildren(...all.map((c,i)=>new Option(c.name,i)))}$('Ref').value=Math.max(0,all.indexOf(ref));$('B').value=1}
 function windows(){return [[cut,N],[0,cut],[0,N]]}
 function setPeriod(j){
  $('Dates').hidden=j!==3;btns('Period',j);
@@ -147,7 +148,7 @@ function draw(){
 }
 function list(){
  btns('Tabs',tab);
- const items=[base,models,saved,all][tab].map(c=>({c,r:run(c)})),key=$('Sort').value;
+ const items=[safeBase,models,saved.filter(supported),all][tab].map(c=>({c,r:run(c)})),key=$('Sort').value;
  if(key)items.sort((x,y)=>((y.r[key]??-Infinity)-(x.r[key]??-Infinity))*(key==='vol'?-1:1));
  $('Rows').replaceChildren();
  if(!items.length)text('Rows','尚無已存研究，點「自訂／混合配置」建立。');
@@ -160,7 +161,7 @@ function list(){
 }
 const weightInputs=names.map((name,i)=>{
  const label=document.createElement('label');label.textContent=name+' %';
- const el=document.createElement('input');el.type='number';el.min=0;el.max=100;el.step='.01';el.oninput=cash;label.append(el);$('Weights').append(label);return el
+ const el=document.createElement('input');if(i===8||i===9){label.style.display='none';el.disabled=true}el.type='number';el.min=0;el.max=100;el.step='.01';el.oninput=cash;label.append(el);$('Weights').append(label);return el
 });
 function cash(){text('Cash','剩餘現金 '+(100-weightInputs.reduce((n,v)=>n+Number(v.value),0)).toFixed(2)+'%')}
 function fill(c){
@@ -182,6 +183,7 @@ function numIn(id,min,max){
 function draft(){
  let capital=numIn('Capital',1000,1e9),pl=100*numIn('PL',0,capital)/capital,loan=100*numIn('Loan',0,capital*2)/capital;
  const w=weightInputs.map(el=>Number(el.value));
+ if(w[8]||w[9])throw Error('舊質押路徑已停用，請至工作室設定擔保條件。');
  if(w.some(x=>x<0||!Number.isFinite(x))||w.reduce((s,x)=>s+x,0)>100.000001)throw Error('權重必須非負且合計不超過 100%。');
  if(pl>w[0]*.60+1e-9)throw Error('質押超過直接配置之 006208 可借上限。');
  if((pl||loan)&&w.slice(6,10).some(Boolean))throw Error('已有內含質押策略，請移除額外借款。');
@@ -226,14 +228,14 @@ $('Export').onclick=()=>{
  link.href=URL.createObjectURL(new Blob(['\ufeff日期,淨值,回撤,外加質押本息,外加信貸餘額,累計外加利息,累計外層費用,對照淨值（各金額以初始本金為1）\r\n'+report.history.map((row,i)=>[...row,compared.history[i][1]].join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000)
 };
 for(const el of [$('Start'),$('End')]){el.min=dates[0];el.max=dates[N]}
-text('Source',dates[0]+' 至 '+dates[N]+' · '+dates.length+' 個共同交易日。原站 12 組與 '+models.length+' 組優化研究採同一期間比較。');
+text('Source',dates[0]+' 至 '+dates[N]+' · '+dates.length+' 個共同交易日。原站可用 10 條路徑與 '+models.length+' 組優化研究採同一期間比較。原站 2 條正二質押路徑未認列擔保，已停用。含這兩條路徑的舊存檔保留於本機，不計績效。請到「回測」選擇質押情境。');
 text('Method','共搜尋 '+n+' 組。使用 '+dates[0]+' 至 '+dates[cut]+' 選參，從該日收盤起計算 2024 年以後的驗證報酬。原站每日淨值按日期交集對齊。');
 $('Tabs').children[1].textContent='優化 '+models.length;
 function catalog(){
  const {book,market,render:refresh}=window.qdBook;
  const legacy=book.slice(),lib=document.querySelector('#library14');
  const start=dates.findIndex(d=>d>=market[0][0]),end=dates.findLastIndex(d=>d<=market.at(-1)[0]);
- const extra=[...base,...models];
+ const extra=[...safeBase,...models];
  const extended=extra.map((c,i)=>{
   const r=sim(c,start,end,true),v=r.history.map(row=>row[1]);
   const rolls=[252,756,1260].map(k=>{
@@ -242,9 +244,9 @@ function catalog(){
    return [z[0],(z[m]+z[(z.length-1)>>1])/2,z.filter(x=>x>0).length/z.length]
   });
   const flag='';
-  return [(i<base.length?'ETF · ':'優化 · ')+c.name+flag,r.nav-1,r.dd,r.sr??0,null,rolls]
+  return [(i<safeBase.length?'ETF · ':'優化 · ')+c.name+flag,r.nav-1,r.dd,r.sr??0,null,rolls]
  });
- const groups=[[...legacy,...extended],legacy,extended.slice(0,base.length),extended.slice(base.length)];
+ const groups=[[...legacy,...extended],legacy,extended.slice(0,safeBase.length),extended.slice(safeBase.length)];
  const box=document.createElement('div');box.id='qdGroups';
  const info=lib.querySelector('p');
  info.before(box);
@@ -263,7 +265,7 @@ function catalog(){
  });
  box.firstChild.click();
 }
-window.QDsource={base,models,dates,sim,open(c){current=c;setPeriod(0);location.hash='alloc';openEdit()}};
+window.QDsource={saved:()=>saved.filter(supported),base,models,dates,sim,open(c){current=c;setPeriod(0);location.hash='alloc';openEdit()}};
 catalog();
 options();setPeriod(0);new ResizeObserver(()=>{if($('Plot').clientWidth)draw()}).observe($('Plot'));
 })();

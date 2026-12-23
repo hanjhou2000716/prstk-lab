@@ -72,6 +72,8 @@ function rolling(h,years){
  return {min:z[0],med:(z[z.length>>1]+z[(z.length-1)>>1])/2,win:z.filter(v=>v>0).length/z.length,n:z.length}
 }
 function replay(c,start,end,stress=false){
+ if(c.pl>0&&(!(c.eligible>0)||c.eligible>100||!(c.pl<=c.own*c.eligible*c.cap/10000+1e-8)||!(c.own*c.eligible/c.pl>c.margin)))
+  throw Error('擔保認列不足，無法建立此質押部位')
  const rows=panel(c,stress),a=rows.findIndex(t=>t.d>=start),b=rows.findLastIndex(t=>t.d<=end)
  if(a<0||b-a<2)throw Error('共同交易日不足')
  const {pl,loan,pr,lr,term,mode,rule,fee,margin,force,warn,renew,eligible,cap}=c
