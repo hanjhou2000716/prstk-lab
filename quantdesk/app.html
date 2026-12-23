@@ -106,7 +106,7 @@ header .brand15 svg.qdLogo{display:block;width:6.5em;height:1.25em;margin:0 -.10
 </div>
 <dialog id="detail17" aria-labelledby="name17"><section><h2 id="name17"></h2><button id="close17" aria-label="關閉">×</button></section>
 <div id="price17"></div><svg id="stock17" tabindex="0" role="img" aria-label="個股還原走勢"></svg><section id="ranges17"></section><div id="facts17" class="facts17"></div><p class="sub17">走勢與區間統計採原幣還原收盤價。</p><section><button id="save17"></button><button id="next17">下一檔 →</button></section><p><button class="cta17" id="go17">加入走勢比較</button></p></dialog>
-<div id="sub17"><a href="#library14">策略</a><a href="#alloc">配置</a><a href="#backtest">回測</a><a href="#agents">模型</a><a href="#review14">風控</a></div>
+<div id="studio" hidden></div><div id="sub17"><a href="#library14">策略</a><a href="#studio">工作室</a><a href="#alloc">配置</a><a href="#backtest">回測</a><a href="#agents">模型</a><a href="#review14">風控</a></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),one=s=>document.querySelector(s),m=window.market17,{prices15:p,names,labels}=m,indices=INDEX17;
@@ -209,7 +209,7 @@ function choose(){
  [...pick.children].forEach((el,i)=>el.setAttribute('aria-pressed',selected.includes(i)))
 }
 $('pair15').addEventListener('change',()=>{selected=$('pair15').value.split(',').map(Number);choose()});
-const research=['library14','alloc','backtest','agents','review14'],review=one('.review');
+const research=['library14','studio','alloc','backtest','agents','review14'],review=one('.review');
 $('paper14').querySelector('h2').after($('account14'));
 $('agents').querySelector('details').open=false;
 function route(){
@@ -219,7 +219,7 @@ function route(){
  [...dock.children].forEach((el,i)=>i===tab?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
  [...sub.children].forEach((el,i)=>research[i]===view?el.setAttribute('aria-current','page'):el.removeAttribute('aria-current'));
  hero.hidden=tab>1;$('grid17').hidden=tab!==0;market.hidden=tab!==2;sub.hidden=tab!==3;stamp.hidden=tab<3;
- for(const id of ['agents','library14','paper14','alloc'])$(id).hidden=view!==id;
+ for(const id of ['agents','library14','paper14','alloc','studio'])$(id).hidden=view!==id;
  review.hidden=view!=='review14';for(const el of [chart,perf,notes])el.hidden=view!=='backtest';
  if(tab<=1){list();if(tab===0)showIndex()}
  if(tab===2){choose();const match=[...$('pair15').options].find(o=>o.value===selected.join(','));m.select(selected);if(match)$('pair15').value=match.value}

@@ -91,7 +91,7 @@
 const qdHistory=HISTORY_JSON;
 ENGINE_JS
 const {dates,N,cut,sim,optimize}=engine(qdHistory),{models,n}=optimize();
-const names=['006208 原型','00685L 正二','00631L 正二','正二 50%＋現金 50%','00685L 200MA','VIX 波動度切換','006208 質押一次','006208 動態質押','質押 00685L 買 006208','質押 00685L 買正二','00685L 上市前代理','00631L 上市前代理'];
+const names=['006208 原型','00685L 正二','00631L 正二','正二 50%＋現金 50%','00685L 200MA','VIX 波動度切換','006208 質押一次','006208 動態質押','質押 00685L 買 006208','質押 00685L 買正二','0050 每日兩倍模擬 A','0050 每日兩倍模擬 B'];
 const kinds=['基準','基準','基準','固定 Beta','趨勢','部分實作','部分實作','實驗','實驗','實驗','合成','合成'];
 const base=names.map((name,i)=>({name,kind:kinds[i],w:names.map((_,j)=>+(i===j)*100)}));
 const reasons=['在無借款候選中降低年化波動。','在無借款候選中提高年化報酬。','在無借款候選中提高夏普值。','在質押候選中提高 Calmar。','在信貸候選中提高夏普值。','在質押與信貸並用的候選中提高 Calmar。'];
@@ -241,7 +241,7 @@ function catalog(){
    const z=v.slice(k).map((x,j)=>(x/v[j])**(252/k)-1).sort((x,y)=>x-y),m=z.length>>1;
    return [z[0],(z[m]+z[(z.length-1)>>1])/2,z.filter(x=>x>0).length/z.length]
   });
-  const flag=i===8||i===9?' ⚠追繳':i===10||i===11?' · 代理':'';
+  const flag='';
   return [(i<base.length?'ETF · ':'優化 · ')+c.name+flag,r.nav-1,r.dd,r.sr??0,null,rolls]
  });
  const groups=[[...legacy,...extended],legacy,extended.slice(0,base.length),extended.slice(base.length)];
@@ -263,6 +263,7 @@ function catalog(){
  });
  box.firstChild.click();
 }
+window.QDsource={base,models,dates,sim,open(c){current=c;setPeriod(0);location.hash='alloc';openEdit()}};
 catalog();
 options();setPeriod(0);new ResizeObserver(()=>{if($('Plot').clientWidth)draw()}).observe($('Plot'));
 })();

@@ -42,6 +42,9 @@ def export(root,now,p,paths):
                     v=v.loc[:cutoff]
                 except Exception:
                     v=pd.Series(dtype=float,index=pd.DatetimeIndex([]))
+            if code not in p and (v.empty or v.index[-1]<cutoff):
+                from quotes import supplement
+                v=supplement(v,code,cutoff)
             if code in p:
                 v=p[code].combine_first(v).sort_index()
             prior=old.get(key,[])

@@ -30,6 +30,7 @@ jobs:
           cache: pip
           cache-dependency-path: quantdesk/requirements.txt
       - run: python -m pip install -r quantdesk/requirements.txt
+      - run: node quantdesk/portfolio.test.cjs && node quantdesk/engine.test.cjs
       - run: python -m unittest
         working-directory: quantdesk
       - name: Download adjusted prices and replay
@@ -51,6 +52,7 @@ jobs:
           path: |
             docs/quantdesk/index.html
             docs/quantdesk/series*.json
+            docs/quantdesk/research20.js
             report.txt
           if-no-files-found: error
           retention-days: 3
@@ -77,6 +79,9 @@ jobs:
           cp docs/quantdesk/index.html public/quantdesk/index.html
           cp delivery/docs/quantdesk/series*.json docs/quantdesk/
           cp delivery/docs/quantdesk/series*.json public/quantdesk/
+          cp delivery/docs/quantdesk/research20.js docs/quantdesk/
+          cp delivery/docs/quantdesk/research20.js public/quantdesk/
+          git add docs/quantdesk/research20.js public/quantdesk/research20.js
           git add docs/quantdesk/series*.json public/quantdesk/series*.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
