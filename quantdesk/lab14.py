@@ -44,7 +44,7 @@ def rules():
             ('股債 60／40',[.6,0,.4]),('核心＋正二',[.5,.5,0]),('股債槓桿平衡',[.4,.2,.4]),
             ('63 日相對強勢',ranked(63)),('252 日相對強勢',ranked(252)),
             ('63 日風險平價近似',vol),('200 日均線擇時',lambda h:(h[-1]>h[-200:].mean(axis=0))/3)]
-def study(p,frames):
+def study(p,frames,record=None):
     prices=p.to_numpy()
     paths=[f.nav.values for f in frames]
     names=LABELS.copy()
@@ -53,6 +53,7 @@ def study(p,frames):
         paths.append(simulate(prices,band(np.array(r)) if not callable(r) else
                               lambda h,w,t:r(h) if t%21==0 else None))
     x=np.array(paths)
+    if record is not None: record.extend(paths)
     ret=x[:,1:]/x[:,:-1]-1
     sd=ret.std(axis=1,ddof=1)
     sr=ret.mean(axis=1)/np.maximum(sd,1e-12)

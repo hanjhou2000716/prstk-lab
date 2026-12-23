@@ -65,7 +65,10 @@ def refresh(p,now):
     stops=[name+' 於 '+str(f.index[f.halt][0].date())+' 觸發停機' for name,f in zip(LABELS,frames) if f.halt.any()]
     status='、'.join(stops)+'。觸發後預定次一交易日收盤清倉，之後持有現金。' if stops else '本次回測未觸發停機。'
     html=(ROOT/'quantdesk/template.html').read_text().replace('DATASET',json.dumps(rows,separators=(',',':'),allow_nan=False)).replace('LASTDATE',str(last)).replace('BUILTAT',now.strftime('%Y-%m-%d %H:%M')).replace('STOPS',status).replace('REVIEW_BLOCK',report)
-    book=study(p,frames)
+    from dataset import export
+    paths=[]
+    book=study(p,frames,paths)
+    export(ROOT,now,p,paths)
     models,cards,note=investigate(p,frames,book,now)
     market=[[d,*pr] for d,pr in zip(dates,p.iloc[504:].to_numpy().round(8).tolist())]
     def encode(x):
