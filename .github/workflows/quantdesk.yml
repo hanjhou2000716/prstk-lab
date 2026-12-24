@@ -20,6 +20,8 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      report_artifact_id: ${{ steps.report.outputs.artifact-id }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -47,8 +49,9 @@ jobs:
           done
           exit 1
       - uses: actions/upload-artifact@v4
+        id: report
         with:
-          name: report
+          name: report-${{ github.run_attempt }}
           path: |
             docs/quantdesk/index.html
             docs/quantdesk/series*.json
@@ -74,10 +77,15 @@ jobs:
           fetch-depth: 0
       - name: Prevent stale reports overwriting newer code
         run: git diff --quiet "$GITHUB_SHA" HEAD -- quantdesk .github/workflows/quantdesk.yml
+      - name: Require the replay artifact ID
+        env:
+          REPORT_ID: ${{ needs.replay.outputs.report_artifact_id }}
+        run: '[[ "$REPORT_ID" =~ ^[0-9]+$ ]]'
       - uses: actions/download-artifact@v4
         with:
-          name: report
+          artifact-ids: ${{ needs.replay.outputs.report_artifact_id }}
           path: delivery
+          merge-multiple: true
       - name: Preserve the report in both Astro and Pages
         run: |
           cp delivery/docs/quantdesk/index.html docs/quantdesk/index.html
@@ -95,11 +103,14 @@ jobs:
           git push origin HEAD:main
       - uses: actions/upload-pages-artifact@v3
         with:
+          name: github-pages-${{ github.run_attempt }}
           path: docs
       - name: Allow Pages artifact metadata to propagate
         run: sleep 15
       - id: deploy
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
       - name: Telegram research brief after deployment
         if: github.event_name == 'schedule' && github.event.schedule != '47 13 * * 1-5'
         env:
