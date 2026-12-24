@@ -1,13 +1,14 @@
 """Import a consistent revision of the sister site's published research NAVs."""
-import csv, io, json, math, re
+import csv, io, json, math, re, time
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 from urllib.request import urlopen, Request
 
 IDS = """buy_hold_006208 buy_hold_00685L buy_hold_00631L fixed_beta_50_cash_50_00685L ma200_switch_00685L vix_switch_00685L pledge_006208_once pledge_006208_dynamic pledge_00685L_buy_006208 pledge_00685L_buy_00685L synthetic_2x_proxy_00685L synthetic_2x_proxy_00631L""".split()
 REPO = 'hanjhou2000716/prstk-taiwan-etf-research'
+PUBLISHED = 'https://hanjhou2000716.github.io/prstk-taiwan-etf-research/data/deployment.json'
 def read(url):
-    with urlopen(Request(url,headers={'User-Agent':'PRStK-QuantDesk'}),timeout=15) as res:
+    with urlopen(Request(url,headers={'User-Agent':'PRStK-QuantDesk','Cache-Control':'no-cache'}),timeout=15) as res:
         return res.read().decode('utf-8-sig')
 
 def parse(body):
@@ -35,25 +36,43 @@ def mount(root,days=()):
     if stamp: prior=[row for row in prior if row[0]<=stamp[1]]
     source_ledger=None
     try:
-        sha=json.loads(read('https://api.github.com/repos/'+REPO+'/commits/main'))['sha']
-        if not re.fullmatch('[a-f0-9]{40}',sha):raise ValueError('sha')
-        if sha!=source:
+        # Only import the SHA that Pages has actually published, not a newer
+        # main commit which might still be running its research/release tests.
+        deployment=json.loads(read(PUBLISHED+'?verify='+str(time.time_ns())))
+        sha, expected=deployment['commit_sha'], deployment['data_end_date']
+        if not re.fullmatch(r'[a-f0-9]{40}',sha) or not re.fullmatch(r'\d{4}-\d\d-\d\d',expected):
+            raise ValueError('invalid deployment metadata')
+        if expected<prior[-1][0]:
+            raise ValueError('published snapshot regressed')
+        if sha!=source or expected!=prior[-1][0]:
+            base=f'https://raw.githubusercontent.com/{REPO}/{sha}/site/data/'
+            manifest=json.loads(read(base+'manifest.json'))
+            if manifest['data_end_date']!=expected:
+                raise ValueError('deployment and manifest disagree')
             ledgers={}
             def load(code):
-                body=read(f'https://raw.githubusercontent.com/{REPO}/{sha}/site/data/backtests/{code}.csv')
+                body=read(base+'backtests/'+code+'.csv')
                 if code in IDS[6:10]:
                     ledgers[code]={r['date']:r for r in csv.DictReader(io.StringIO(body))}
-                return parse(body)
+                values=parse(body)
+                if not values or max(values)!=expected:
+                    raise ValueError('incomplete official strategy '+code)
+                return values
             with ThreadPoolExecutor(max_workers=4) as pool:
                 maps=list(pool.map(load,IDS))
             common=sorted(set.intersection(*map(set,maps)))
-            if not set(row[0] for row in prior).issubset(common): raise ValueError('missing dates')
-            prior=[[d]+[m[d] for m in maps] for d in common]
-            source=sha
-            source_ledger=[[float(ledgers[c][common[-1]][key]) for key in ('collateral_value','target_value','debt')] for c in IDS[6:10]]
-    except Exception:
+            if not common or common[-1]!=expected or not set(row[0] for row in prior).issubset(common):
+                raise ValueError('missing dates')
+            rows=[[d]+[m[d] for m in maps] for d in common]
+            ledger=[[float(ledgers[c][expected][key]) for key in ('collateral_value','target_value','debt')] for c in IDS[6:10]]
+            if not all(math.isfinite(v) and v>=0 for row in ledger for v in row):
+                raise ValueError('invalid financing state')
+            # Adopt the new snapshot only after all 12 histories and financing
+            # ledgers have been validated together.
+            prior,source,source_ledger=rows,sha,ledger
+    except Exception as exc:
         status='本次未能同步，使用上次完整快照。'
-        print('::warning::Allocation lab retained previous data')
+        print('::warning::Allocation lab retained previous data',type(exc).__name__,str(exc)[:160])
     official=prior[-1][0]
     if source_ledger is None and source=='93464eaa4f0a3aedd26e35d1a01f131f1f74b80c':
         source_ledger=SEED
