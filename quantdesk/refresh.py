@@ -3,7 +3,7 @@ from indices import indices
 from markets import overview,sessions
 """Rebuild both copies only after every strategy and market check succeeds."""
 import json
-from quotes import reconcile,last_session
+from quotes import reconcile_latest,last_session
 from datetime import datetime,timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -94,4 +94,4 @@ if __name__=='__main__':
     if OUT[0].exists():
         previous=OUT[0].read_text()
         prior=json.JSONDecoder().raw_decode(previous.split('const book=',1)[1].split(',market=',1)[1])[0]
-    refresh(reconcile(p[NAMES],prior,last_session(now)),now)
+    refresh(reconcile_latest(p[NAMES],prior,last_session(now)),now)
