@@ -28,3 +28,22 @@ class RecoveryTests(unittest.TestCase):
         self.assertEqual(len(result[-1]),13)
         self.assertAlmostEqual(result[-1][2]/result[-2][2],7.79/8.22)
         self.assertEqual(result[-1][11],result[-1][12])
+
+class LatestFallbackTests(unittest.TestCase):
+    def test_falls_back_when_newest_bar_missing(self):
+        from quotes import reconcile_latest
+        days=pd.bdate_range(end='2026-12-30',periods=5)  # Mon 12/28 .. Wed 12/30
+        raw=pd.DataFrame({'006208.TW':[10.,11.,12.,13.]},index=days[:4])
+        empty=pd.DataFrame({'Adj Close':[]},index=pd.DatetimeIndex([]),dtype=float)
+        with patch('quotes.recent',return_value=empty):
+            data=reconcile_latest(raw,[],days[-1])
+            self.assertEqual(data.index[-1],days[-2])
+            self.assertEqual(data.iloc[-1,0],13.)
+    def test_still_raises_when_history_too_stale(self):
+        from quotes import reconcile_latest
+        days=pd.bdate_range(end='2026-12-30',periods=8)
+        raw=pd.DataFrame({'006208.TW':[10.,11.]},index=days[:2])
+        empty=pd.DataFrame({'Adj Close':[]},index=pd.DatetimeIndex([]),dtype=float)
+        with patch('quotes.recent',return_value=empty):
+            with self.assertRaises(ValueError):
+                reconcile_latest(raw,[],days[-1])

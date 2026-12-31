@@ -57,3 +57,22 @@ def reconcile(raw,prior,target):
         expected=ec.get_calendar('XTAI').sessions_in_range(prior[-1][0],target).tz_localize(None)
         if len(expected.difference(p.index)): raise ValueError('missing new session')
     return p
+
+def reconcile_latest(raw,prior,target,attempts=3):
+    """Reconcile through target, falling back to earlier sessions if the
+    newest bar has not been published yet (Yahoo sometimes lags a day for
+    TW ETFs, which previously failed the whole daily workflow). The report
+    is dated by its last bar, so publishing the previous complete session
+    with a warning is honest; older gaps still raise."""
+    import exchange_calendars as ec
+    cal=ec.get_calendar('XTAI')
+    session=pd.Timestamp(target)
+    for attempt in range(attempts):
+        try:
+            return reconcile(raw,prior,session)
+        except ValueError as exc:
+            if attempt==attempts-1 or not str(exc).startswith(('incomplete ETF history','missing new session')):
+                raise
+            previous=cal.date_to_session(str((session-timedelta(days=1)).date()),direction='previous').tz_localize(None)
+            print('::warning::latest session incomplete, falling back',str(session.date()),'->',str(previous.date()),str(exc)[:120])
+            session=pd.Timestamp(previous)
